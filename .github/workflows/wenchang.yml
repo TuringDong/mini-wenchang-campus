@@ -24,3 +24,14 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run release
+      - name: Compare published source files with the commit
+        working-directory: .
+        run: |
+          python3 - <<'PY'
+          import subprocess, zipfile
+          paths = subprocess.check_output(['git', 'ls-tree', '-rz', '--name-only', 'HEAD:source'])
+          expected = set(paths.decode().rstrip('\0').split('\0'))
+          with zipfile.ZipFile('dist/release/source.zip') as archive:
+              assert archive.testzip() is None
+              assert {p for p in archive.namelist() if not p.endswith('/')} == expected
+          PY

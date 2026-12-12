@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
 import { build } from 'esbuild';
@@ -41,8 +41,10 @@ const html = replaceOnce(
 
 await mkdir(out, { recursive: true });
 if (release) {
-  // Archive only the source tree of this commit, never node_modules or local secrets.
-  git('archive', '--format=zip', '--output=' + join(out, 'source.zip'), revision + ':source');
+  // Run at repo root. Inside source/ Git would filter the subtree by source/ a second time.
+  const archive = join(out, 'source.zip');
+  git('-C', '..', 'archive', '--format=zip', '--output=' + archive, revision + ':source');
+  if ((await stat(archive)).size <= 22) throw new Error('Empty source archive');
   await writeFile(join(out, 'LICENSE.md'), (await readFile(join(source, 'LICENSE'), 'utf8')).replaceAll('\r\n', '\n'));
   await writeFile(join(out, '.nojekyll'), '');
   console.log('Source revision:', revision);
