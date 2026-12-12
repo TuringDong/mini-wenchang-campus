@@ -9,6 +9,7 @@ import { buildGate } from './gate.js';
 import { buildMuseumEntrance } from './museum-entrance.js';
 import { buildStatue } from './statue.js';
 import { buildField } from './field.js';
+import { addLandmarks } from './landmarks.js';
 import { buildTrees } from './trees.js';
 
 // Preserve the public map API used by walk.js and the campus loader.
@@ -28,6 +29,7 @@ export function buildWenchangWorld() {
   buildMuseumEntrance(root, high, footprints);
   buildStatue({ walls: tools.walls, footprints, fill });
   buildField({ root, fill });
+  addLandmarks({ ...tools, footprints, fill });
   buildTrees({ root, floor, footprints });
   flush();
 

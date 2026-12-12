@@ -5,5 +5,5 @@
   "entry": "./wenchang-world.js",
   "exportName": "buildWenchangWorld",
   "author": "文昌校区地图共创",
-  "version": "0.3.0"
+  "version": "0.4.0"
 }

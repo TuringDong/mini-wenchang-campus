@@ -73,6 +73,16 @@ export function createBuildingTools({ root, fill, footprints }) {
       if(length<1.9||rise<2.6)continue;
       if(material.style==='heritage'){
         panel(0,.75,1,.91,'#465f53');
+        if(model.id==='courtyard'){
+          for(const start of [.045,.755]){
+            panel(start,.26,start+.2,.69,'#432e29',.034);
+            for(let j=1;j<6;j++){
+              const x=start+j/30;
+              panel(x-.003,.26,x+.003,.69,'#b9643c',.048);
+            }
+            for(const y of [.38,.51,.63])panel(start,y,start+.2,y+.016,'#bc7147',.05);
+          }
+        }
         panel(0,.08,1,.17,'#b9ae96');
         panel(.28,.16,.72,.75,'#733d31');
         panel(.485,.16,.515,.75,'#4a312b',.026);
@@ -99,7 +109,7 @@ export function createBuildingTools({ root, fill, footprints }) {
         buildCenterEntrance({ panel, point, fill, namePlate, length, yaw });
         continue;
       }
-      const bays=clamp(Math.round(length/3.9),1,19),storeys=Math.round(rise/3.65);
+      const bays=clamp(Math.round(length/3.9),1,19),storeys=model.id==='center'?2:Math.round(rise/3.65);
       for(let level=0;level<storeys;level++){
         const low=(level+.24)/storeys, hi=(level+.81)/storeys;
         if(material.style==='school')panel(0,(level+.85)/storeys,1,(level+.96)/storeys,material.trim);
@@ -158,8 +168,9 @@ export function createBuildingTools({ root, fill, footprints }) {
 }
 
 export function buildBuildings({ walls, footprints }) {
-  const replacements = new Map(blocks.map(block => [block.original, block]));
-  for(const original of source.objects){
+  const replacements = new Map(blocks.filter(b=>b.original).map(block => [block.original, block]));
+  for(const original of [...source.objects,...blocks.filter(b=>!b.original)]){
+    if(original===source.objects[16])continue; // replaced by the elevated corridor
     const object = replacements.get(original) ?? original;
     if(object.type!=='solid')continue;
     const [ex,ey]=object.ring[0];

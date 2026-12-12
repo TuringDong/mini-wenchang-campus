@@ -36,6 +36,7 @@ export function buildTrees({ root, floor, footprints }) {
     const [along,front]=toMuseum(x,z);
     if(Math.abs(along)<16 && front>-8 && front<30) return;
     if(Math.abs(x)<18 && z>-35 && z<84) return;
+    if(Math.hypot(u-51,v-94)<6 || (u>-48 && u<-17 && v>72 && v<98)) return;
     if(u<-100 && v>96 && v<116) return;
     if(u>-25 && u<23 && v>9 && v<45) return;
     if(!inside(mapOutline,x,z) || nearPath(x,z)) return;

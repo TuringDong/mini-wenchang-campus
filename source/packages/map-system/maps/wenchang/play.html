@@ -19,7 +19,9 @@ h1,h2,p{margin:0}h1{font-size:clamp(1.75rem,4.65vw,3.6rem);line-height:1.09;lett
 .location{position:absolute;top:18px;left:18px;max-width:min(305px,60%);background:#f8f3e6ed;box-shadow:0 3px 16px #23382a15;padding:12px 16px 14px;border:1px solid #fff6;border-radius:12px;pointer-events:none}
 .location h2{font-size:1.16rem;letter-spacing:-.035em;line-height:1.35}.location p{color:#4f5b4e;font-size:.81rem;line-height:1.5;margin-top:4px}
 .museum-view .location{padding:8px 12px 9px}
-.is-aerial .location{display:none}
+.is-aerial .location,.is-aerial .map-card{display:none}
+.site-label{position:absolute;transform:translate(-50%,-100%);pointer-events:none;background:#f6faf5eb;color:#214880;font-size:12px;font-weight:600;white-space:nowrap;border-radius:5px;padding:2px 5px;box-shadow:0 1px 4px #1d374c35}
+@media(max-width:600px){.site-label{font-size:10px;padding:1px 2px}}
 #library-label{position:absolute;transform:translate(-50%,-100%);font-family:inherit;font-weight:600;font-size:12px;color:#fff;background:#25483bec;border:1px solid #fff9;border-radius:6px;padding:4px 9px;cursor:pointer;box-shadow:0 2px 5px #112c2740}
 #library-label::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#25483b}
 .map-card{position:absolute;right:17px;bottom:17px;display:grid;width:124px;gap:0;padding:5px;border-radius:12px;background:#f5efe2ec;box-shadow:0 4px 20px #24392f26;pointer-events:none}
@@ -74,7 +76,8 @@ footer{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;fo
     <div class="controls" aria-label="导览控制">
       <button class="btn btn-primary" id="tour-button" type="button" aria-pressed="false">沿路线自动走</button>
       <select class="btn" id="tour-route" aria-label="选择自动导览路线">
-        <option value="entry">正门到紫光楼</option>
+        <option value="entry">东门到紫光楼</option>
+        <option value="south">南门经空中连廊到台阶</option>
         <option value="center">台阶到活动中心</option>
         <option value="field">紫光楼到田径场</option>
         <option value="library">田径场到图书馆</option>
@@ -86,7 +89,7 @@ footer{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;fo
   <section class="viewport" aria-label="迷你校园游览">
     <p class="loading">正在载入文昌校区…</p>
     <button type="button" id="library-label" aria-label="跳转到图书馆" hidden>图书馆</button>
-    <aside class="location" aria-label="当前位置"><h2 id="stage-name">建设路正门</h2><p id="stage-text">从校名墙和门房之间进入校园。</p></aside>
+    <aside class="location" aria-label="当前位置"><h2 id="stage-name">东门</h2><p id="stage-text">从校名墙和门房之间进入校园。</p></aside>
     <div class="map-card"><canvas id="minimap" width="132" height="147" aria-label="校园位置和所选路线略图"></canvas><span>校园路线</span></div>
     <div class="touch-controls" role="group" aria-label="触屏移动">
       <div class="walk-stick" id="walk-stick" role="img" aria-label="移动摇杆，拖向要走的方向">
@@ -96,7 +99,8 @@ footer{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;fo
     </div>
   </section>
   <nav class="route" aria-label="跳转到地标">
-    <button class="stop" type="button" data-stop="gate" aria-current="location">建设路正门</button>
+    <button class="stop" type="button" data-stop="gate" aria-current="location">东门</button>
+    <button class="stop" type="button" data-stop="south">南门</button>
     <button class="stop" type="button" data-stop="stairs">入口台阶</button>
     <button class="stop" type="button" data-stop="statue">孔子像</button>
     <button class="stop" type="button" data-stop="hall">紫光楼</button>

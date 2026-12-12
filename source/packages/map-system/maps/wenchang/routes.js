@@ -1,11 +1,14 @@
+import { southPath } from './layout.js';
 import { toLocal } from './plan.js';
 import { museumCamera, museumPoint } from './museum-entrance.js';
 
+const [southX,southZ]=toLocal(southPath[0]);
 const [libraryX,libraryZ]=toLocal([-116,106]);
 const [museumX,museumZ]=museumPoint(0,7.7);
 export const defaultSpawn = {x:0,z:79,y:0,yaw:Math.PI,camOff:[9,9,18]};
 export const route = [
-  {id:'gate', name:'建设路正门', x:0,z:79, camera:[.12,.21,15.5], description:'从校名墙和门房之间进入校园。'},
+  {id:'gate', name:'东门', x:0,z:79, camera:[.12,.21,15.5], description:'从校名墙和门房之间进入校园。'},
+  {id:'south',name:'南门',x:southX,z:southZ,camera:[-2.03,.23,11],description:'从北园路进入，沿行政楼旁的道路走向空中连廊。'},
   {id:'stairs', name:'入口台阶', x:0,z:36, camera:[.12,.27,9.4], description:'沿宽台阶上行，紫光楼逐渐出现在前方。'},
   {id:'statue', name:'孔子像', x:4.2,z:-4.4, camera:[.52,.27,6.6], description:'浅色拱手立像立在深色双层圆台上。'},
   {id:'hall', name:'紫光楼', x:0,z:-24.7, camera:[.12,.27,9.4], description:'抬头能看到红顶塔亭、红白立面和蓝色玻璃转角。'},
@@ -18,6 +21,7 @@ export const guidePoints = [
   [0,68],[0,52],[0,36],[0,13],[4.2,1],[4.2,-5],[4.2,-12],[0,-24.7]
 ];
 export const tours = {
+  south: {start:'south',end:'stairs',points:[...southPath.slice(1).map(toLocal),[-30,28],[-15,34],[0,36]]},
   entry: {start:'gate', end:'hall', points:guidePoints},
   center: {start:'stairs', end:'center', points:[
     [-12,37],[-36,37],[-60,37],[-84,37],[-96,35],[-100,33]
@@ -28,7 +32,7 @@ export const tours = {
   ]},
   library: {start:'field', end:'library', points:[
     [-90,-14],[-80,5],[-66,22],[-55,33],[-50,42],[-49,66],
-    [-65,69],[-82,70],[-110,71],[-125,71],[-127,87],[-124,107],[-116,106]
+    [-65,69],[-82,70],[-110,71],[-114,71],[-115,86],[-116,106]
   ].map(toLocal)},
   heritage: {start:'field', end:'heritage', points:[
     [103,-116],[94,-104],[82,-104],[70,-110],[58,-116],[46,-123],[34,-129],[22,-133],

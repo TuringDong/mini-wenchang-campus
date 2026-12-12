@@ -3,7 +3,7 @@
   "workflowVersion": "v3.4",
   "mapId": "wenchang",
   "mapName": "曲靖一中 · 文昌校区",
-  "updatedAt": "2026-12-12T13:13:39.338Z",
+  "updatedAt": "2026-12-12T15:09:00.317Z",
   "grid": {
     "minX": -200,
     "maxX": 300,
@@ -27,7 +27,7 @@
         "minZ": -84.06018083267145,
         "maxZ": 14.071670337983718
       },
-      "heightM": 19,
+      "heightM": 21.9,
       "ownerFile": null,
       "blueprintFile": null,
       "locked": false,
@@ -55,7 +55,7 @@
         "minZ": 36.668031823816854,
         "maxZ": 64.38098759721217
       },
-      "heightM": 12,
+      "heightM": 14.6,
       "ownerFile": null,
       "blueprintFile": null,
       "locked": false,
@@ -81,7 +81,7 @@
         "minZ": -84.98758735706832,
         "maxZ": -15.751504030499497
       },
-      "heightM": 16,
+      "heightM": 11,
       "ownerFile": null,
       "blueprintFile": null,
       "locked": false,
@@ -102,10 +102,10 @@
       "tier": "L1",
       "priority": "P0",
       "bbox": {
-        "minX": -65.68904136171503,
+        "minX": -20.807642143932625,
         "maxX": 41.567636233656856,
-        "minZ": -74.63883510425373,
-        "maxZ": -2.4094261389618126
+        "minZ": -58.24817804527211,
+        "maxZ": -20.68271367096731
       },
       "heightM": 20.5,
       "ownerFile": null,
@@ -114,10 +114,8 @@
       "manualSignOff": false,
       "evidenceNote": "",
       "gridCells": [
-        "C5",
         "D5",
         "E5",
-        "C6",
         "D6",
         "E6"
       ]
@@ -135,7 +133,7 @@
         "minZ": -145.83748975299835,
         "maxZ": -116.9741100337904
       },
-      "heightM": 7,
+      "heightM": 5.8,
       "ownerFile": null,
       "blueprintFile": null,
       "locked": false,
@@ -158,7 +156,7 @@
         "minZ": -117.35199224364058,
         "maxZ": -75.45588552069952
       },
-      "heightM": 7,
+      "heightM": 10.8,
       "ownerFile": null,
       "blueprintFile": null,
       "locked": false,
@@ -210,7 +208,7 @@
         "minZ": -44.6405376479886,
         "maxZ": -12.67359932181925
       },
-      "heightM": 12,
+      "heightM": 7.3,
       "ownerFile": null,
       "blueprintFile": null,
       "locked": false,
@@ -259,7 +257,7 @@
         "minZ": -227.97264163221152,
         "maxZ": -134.42895290213073
       },
-      "heightM": 16,
+      "heightM": 18.25,
       "ownerFile": null,
       "blueprintFile": null,
       "locked": false,
@@ -287,7 +285,7 @@
         "minZ": -202.18847480889426,
         "maxZ": -171.32173307961213
       },
-      "heightM": 17,
+      "heightM": 18.25,
       "ownerFile": null,
       "blueprintFile": null,
       "locked": false,
@@ -313,7 +311,7 @@
         "minZ": -177.1988438774667,
         "maxZ": -130.0589048428895
       },
-      "heightM": 18,
+      "heightM": 21.9,
       "ownerFile": null,
       "blueprintFile": null,
       "locked": false,
@@ -327,6 +325,82 @@
       ]
     },
     {
+      "id": "hall-side",
+      "name": "紫光楼侧翼",
+      "kind": "building",
+      "subtype": "building",
+      "tier": "L1",
+      "priority": "P0",
+      "bbox": {
+        "minX": -65.73343617241159,
+        "maxX": -20.78048939857128,
+        "minZ": -74.68241428659083,
+        "maxZ": -0.9008182036384902
+      },
+      "heightM": 20.5,
+      "ownerFile": null,
+      "blueprintFile": null,
+      "locked": false,
+      "manualSignOff": false,
+      "evidenceNote": "",
+      "gridCells": [
+        "C5",
+        "D5",
+        "C6",
+        "D6"
+      ]
+    },
+    {
+      "id": "toilet",
+      "name": "公共厕所",
+      "kind": "building",
+      "subtype": "building",
+      "tier": "L1",
+      "priority": "P0",
+      "bbox": {
+        "minX": 103.99804500025442,
+        "maxX": 137.54699781409747,
+        "minZ": -200.02022346057277,
+        "maxZ": -174.6091496768098
+      },
+      "heightM": 7.3,
+      "ownerFile": null,
+      "blueprintFile": null,
+      "locked": false,
+      "manualSignOff": false,
+      "evidenceNote": "",
+      "gridCells": [
+        "G2",
+        "G3"
+      ]
+    },
+    {
+      "id": "old-dorm",
+      "name": "老宿舍",
+      "kind": "building",
+      "subtype": "building",
+      "tier": "L1",
+      "priority": "P0",
+      "bbox": {
+        "minX": -161.73690645442338,
+        "maxX": -121.73263912595966,
+        "minZ": -38.15167777076972,
+        "maxZ": 36.62384621284196
+      },
+      "heightM": 18.25,
+      "ownerFile": null,
+      "blueprintFile": null,
+      "locked": false,
+      "manualSignOff": false,
+      "evidenceNote": "",
+      "gridCells": [
+        "A6",
+        "B6",
+        "A7",
+        "B7"
+      ]
+    },
+    {
       "id": "road_network",
       "name": "路网与路口 (2 条主次干道)",
       "kind": "landscape",
@@ -334,7 +408,7 @@
       "tier": "ENV",
       "priority": "P0",
       "bbox": {
-        "minX": -190.8,
+        "minX": -194.4,
         "maxX": 259.9,
         "minZ": -294.9,
         "maxZ": 122.8

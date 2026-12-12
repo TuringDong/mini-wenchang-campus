@@ -33,12 +33,20 @@ test('地图可装配，台阶高差与校区边界生效', () => {
   assert.ok(!world.isBlocked(world.defaultSpawn.x, world.defaultSpawn.z));
 });
 
+test('新增建筑有碰撞，空中连廊下可以步行', () => {
+  for (const p of [[-146,-15],[130,137],[47,65]]) {
+    assert.ok(world.isObstructed(...map.toLocal(p)), String(p));
+  }
+  assert.ok(!world.isBlocked(...map.toLocal([43,50])));
+});
+
 test('地标按钮与传送点一一对应，落点可通行', () => {
   const ids = map.route.map(p => p.id);
-  assert.ok(ids.length >= 8);
+  assert.ok(ids.length >= 9);
   assert.deepEqual([...html.matchAll(/data-stop="([^"]+)"/g)].map(m => m[1]).sort(), ids.sort());
   assert.deepEqual(Object.keys(world.teleports).sort(), ids);
-  for (const { id, x, z } of map.route) {
+  for (const { id, name, x, z } of map.route) {
+    assert.match(html, new RegExp(`data-stop="${id}"[^>]*>${name}</button>`));
     assert.ok(!world.isBlocked(x, z), id);
     assert.ok(Number.isFinite(world.getGroundY(x, z)), id);
   }
@@ -46,7 +54,7 @@ test('地标按钮与传送点一一对应，落点可通行', () => {
 
 test('导览选项、起终点与路径点有效', () => {
   const options = [...html.matchAll(/<option value="([^"]+)"/g)].map(m => m[1]);
-  assert.ok(options.length >= 5);
+  assert.ok(options.length >= 6);
   assert.deepEqual(options.sort(), Object.keys(map.tours).sort());
   for (const [id, tour] of Object.entries(map.tours)) {
     assert.ok(world.teleports[tour.start], id);
