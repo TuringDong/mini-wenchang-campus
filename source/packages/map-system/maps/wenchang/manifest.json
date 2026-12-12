@@ -1,0 +1,9 @@
+{
+  "id": "wenchang",
+  "name": "曲靖一中 · 文昌校区",
+  "description": "可步行游览文昌校区入口、紫光楼、田径场、紫薇花活动中心和爨文化博物馆外围。",
+  "entry": "./wenchang-world.js",
+  "exportName": "buildWenchangWorld",
+  "author": "文昌校区地图共创",
+  "version": "0.2.2"
+}

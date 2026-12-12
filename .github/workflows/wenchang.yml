@@ -1,0 +1,37 @@
+name: Wenchang
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: source
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: source/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm run release
+      - name: Compare published source files with the commit
+        working-directory: .
+        run: |
+          python3 - <<'PY'
+          import subprocess, zipfile
+          paths = subprocess.check_output(['git', 'ls-tree', '-rz', '--name-only', 'HEAD:source'])
+          expected = set(paths.decode().rstrip('\0').split('\0'))
+          with zipfile.ZipFile('dist/release/source.zip') as archive:
+              assert archive.testzip() is None
+              assert {p for p in archive.namelist() if not p.endswith('/')} == expected
+          PY
