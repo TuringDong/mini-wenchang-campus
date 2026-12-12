@@ -30,7 +30,7 @@ export function buildWenchangWorld() {
   buildStatue({ walls: tools.walls, footprints, fill });
   buildField({ root, fill });
   addLandmarks({ ...tools, footprints, fill });
-  buildTrees({ root, floor, footprints });
+  buildTrees({ root, footprints });
   flush();
 
   const teleports = Object.fromEntries(route.map(p => [p.id, { ...p, yaw: Math.PI, camOff: [7,8,16] }]));

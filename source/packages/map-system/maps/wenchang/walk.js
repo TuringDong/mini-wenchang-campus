@@ -4,6 +4,9 @@ import { blocks } from './layout.js';
 import { PlayerController } from '../../../avatar-studio/src/character.js';
 import { buildWenchangWorld, mapBuildings, mapOutline, mapPitches, route, tours } from './wenchang-world.js';
 import { bindJoystick, bindViewGestures } from './touch-controls.js';
+import { wearWenchangUniform } from './uniform.js';
+import { createVisit, rooms } from './interiors/visit.js';
+import { finishControls } from './interiors/finish-controls.js';
 
 const libraryLabel=document.querySelector('#library-label');
 const libraryFootprint=mapBuildings[blocks.findIndex(block=>block.id==='library')];
@@ -87,6 +90,7 @@ const player=new PlayerController(scene,world.bounds,world.colliders,{
   getGroundY:world.getGroundY,
   isBlocked:world.isBlocked
 });
+wearWenchangUniform(player, document.querySelector('#school-badge'));
 player.teleport(world.defaultSpawn.x,world.defaultSpawn.z,Math.PI);
 const avatarShadow=new THREE.Mesh(new THREE.CircleGeometry(.67,28),
   new THREE.MeshBasicMaterial({color:'#293629',transparent:true,opacity:.24,depthWrite:false}));
@@ -102,6 +106,63 @@ const target=new THREE.Vector3();
 const origin=new THREE.Vector3();
 const ray=new THREE.Vector3();
 const clamp=THREE.MathUtils.clamp;
+const roomButtons=[...document.querySelectorAll('[data-room]')];
+const enterRoom=document.querySelector('#enter-room');
+const leaveRoom=document.querySelector('#leave-room');
+const roomPanel=document.querySelector('.room-panel');
+const mapLabel=document.querySelector('.map-card span');
+const angles=document.querySelector('.angles');
+const finishes=finishControls(document.querySelector('#tune-toggle'),document.querySelector('#finishes'));
+let visit=null, joystick=[0,0,0,false];
+
+function openRoom(entry){
+  stopTour();
+  clearKeys();
+  setAerial(false);
+  visit?.room.dispose();
+  visit=createVisit(entry.create());
+  renderer.shadowMap.enabled=true;
+  visit.room.prepare(renderer,touchMode());
+  finishes.bind(entry.id,visit.room.scene);
+  viewport.classList.add('indoor');
+  enterRoom.hidden=true;
+  leaveRoom.hidden=roomPanel.hidden=false;
+  mapLabel.textContent='位置示意';
+  map.setAttribute('aria-label','室内位置与朝向');
+  stageName.textContent=entry.name;
+  document.querySelector('#room-info').textContent=entry.info;
+  document.querySelector('#room-source').href=entry.source;
+  angles.replaceChildren(...visit.room.views.map(({name},i)=>{
+    const button=document.createElement('button');
+    button.className='btn';
+    button.textContent=name;
+    button.onclick=()=>{clearKeys();visit.view(i);};
+    return button;
+  }));
+  roomButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.room===entry.id)));
+  waypointButtons.forEach(b=>b.setAttribute('aria-current','false'));
+  status.textContent='可自由走动、拖动转向或切换观察位置。按 Esc 返回校园。';
+}
+function exitRoom(){
+  if(!visit)return;
+  clearKeys();
+  visit.room.dispose();
+  visit=null;
+  renderer.shadowMap.enabled=false;
+  finishes.unbind();
+  roomPanel.hidden=leaveRoom.hidden=true;
+  viewport.classList.remove('indoor');
+  mapLabel.textContent='校园路线';
+  map.setAttribute('aria-label','校园位置和所选路线略图');
+  roomButtons.forEach(b=>b.setAttribute('aria-pressed','false'));
+  activeStop=null;
+  updateStop();
+  status.textContent='已返回校园';
+}
+leaveRoom.onclick=exitRoom;
+for(const entry of rooms){
+  roomButtons.find(b=>b.dataset.room===entry.id).onclick=()=>openRoom(entry);
+}
 
 function nearestStop(){
   const {x,z}=player.position;
@@ -109,8 +170,14 @@ function nearestStop(){
 }
 function updateStop(){
   const stop=nearestStop();
+  const entry=rooms.find(item=>item.stop===stop.id);
+  enterRoom.hidden=aerial||!entry||Math.hypot(player.position.x-stop.x,player.position.z-stop.z)>13;
   if(stop===activeStop)return;
   activeStop=stop;
+  if(entry){
+    enterRoom.textContent=entry.id==='lecture'?'北侧阶梯教室':'入馆参观';
+    enterRoom.onclick=()=>openRoom(entry);
+  }
   stageName.textContent=stop.name;
   stageText.textContent=stop.description;
   viewport.classList.toggle('museum-view',stop.id==='heritage');
@@ -136,6 +203,7 @@ function setAerial(enabled){
   cameraReady=false;
 }
 function jumpTo(id){
+  exitRoom();
   stopTour();
   const stop=routeById.get(id);
   [yaw,elevation,distance]=stop.camera;
@@ -294,7 +362,8 @@ function clearKeys(){
 }
 window.addEventListener('keydown',event=>{
   if(event.ctrlKey||event.altKey||event.metaKey)return;
-  if(event.target?.tagName==='SELECT')return;
+  if(event.code==='Escape'&&visit){exitRoom();return;}
+  if(event.target?.matches('select')||(event.target?.matches('input')&&event.code.startsWith('Arrow')))return;
   if(movement.has(event.code)){
     event.preventDefault();setKey(event.code,true);
   }
@@ -303,16 +372,20 @@ window.addEventListener('keydown',event=>{
 window.addEventListener('keyup',event=>setKey(event.code,false));
 const resetJoystick=bindJoystick(document.querySelector('#walk-stick'),document.querySelector('.stick-knob'),
   document.querySelector('#touch-run'),(x,y,magnitude,running)=>{
+    joystick=[x,y,magnitude,running];
+    if(visit)return;
     if(magnitude&&guide>=0)stopTour('已切换为自由走动');
     player.setTouchJoy(x,y,magnitude,running,magnitude>0);
   });
 const resetLook=bindViewGestures(renderer.domElement,{
   onRotate(dx,dy){
+    if(visit){visit.rotate(dx,dy);return;}
     if(aerial){aerialHeading-=dx*.0048;return;}
     yaw-=dx*.0062;
     elevation=clamp(elevation+dy*.0046,.12,.81);
   },
   onZoom(factor){
+    if(visit){visit.zoom(factor);return;}
     if(aerial)aerialScale=clamp(aerialScale*factor,.48,1.24);
     else distance=clamp(distance*factor,4.6,25);
   }
@@ -324,7 +397,7 @@ libraryLabel.addEventListener('click',()=>jumpTo('library'));
 waypointButtons.forEach(button=>button.addEventListener('click',()=>jumpTo(button.dataset.stop)));
 tourSelect.addEventListener('change',()=>stopTour('已选路线，可点击自动步行。'));
 tourButton.addEventListener('click',toggleTour);
-aerialButton.addEventListener('click',()=>setAerial(!aerial));
+aerialButton.addEventListener('click',()=>{exitRoom();setAerial(!aerial);});
 new ResizeObserver(resize).observe(viewport);
 resize();
 jumpTo('gate');
@@ -334,6 +407,13 @@ function animate(now){
   const dt=clamp((now-lastFrame)/1000,.001,.16);
   lastFrame=now;
   const steps=Math.ceil(dt/.028);
+  if(visit){
+    for(let i=0;i<steps;i++)visit.step(dt/steps,keys,joystick,camera.aspect);
+    if(now>=nextMap){visit.draw(mapCtx,map.width,map.height);nextMap=now+50;}
+    renderer.render(visit.room.scene,visit.camera);
+    requestAnimationFrame(animate);
+    return;
+  }
   for(let i=0;i<steps;i++){
     updateTour();
     player.update(dt/steps,keys,movementCamera);

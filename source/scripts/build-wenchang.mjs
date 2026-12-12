@@ -25,7 +25,11 @@ if (release) {
   revision = git('rev-parse', 'HEAD');
 }
 
-const template = (await readFile(join(map, 'play.html'), 'utf8')).replaceAll('\r\n', '\n');
+const badge = await readFile(join(map, 'school-badge.jpg'));
+const template = replaceOnce(
+  (await readFile(join(map, 'play.html'), 'utf8')).replaceAll('\r\n', '\n'),
+  './school-badge.jpg', 'data:image/jpeg;base64,' + badge.toString('base64')
+);
 const result = await build({
   entryPoints: [join(map, 'walk.js')],
   bundle: true, format: 'iife', platform: 'browser', target: 'es2020',

@@ -162,10 +162,6 @@ export function buildMuseumEntrance(root,baseY,footprints){
   for(const side of [-1,1]){
     box(side*9.98,at+.22,2.15,2.31,.44,2.51,concrete);
     box(side*9.98,at+.46,2.15,2.4,.12,2.64,topSteps);
-    for(let i=0;i<7;i++){
-      const offset=(rand(i+84)-.5)*1.8;
-      bead(side*9.98+offset,at+.51+rand(i+203)*.18,1.19+rand(i+53)*1.76,.34,.24,.38,greenery);
-    }
   }
 
   function roof({x,z,half,depth,eave,rise,tip,rows:rowCount,hip}){
@@ -306,16 +302,6 @@ export function buildMuseumEntrance(root,baseY,footprints){
     obstacle(side*9.8-.21,side*9.8+.21,-14.2,-.61);
     box(side*4.45,at+.15,-5.42,4.13,.30,2.42,sill);
     box(side*4.45,at+.315,-5.42,3.87,.058,2.18,greenery);
-    for(let i=0;i<11;i++){
-      const x=side*(2.77+rand(i+33)*3.15),z=-6.3+rand(i+99)*1.76;
-      bead(x,at+.45+rand(i+122)*.17,z,.35,.32,.35,greenery);
-    }
-    box(side*3.15,at+1.14,-9.35,.29,2.28,.29,antique);
-    for(let i=0;i<9;i++){
-      const a=i*Math.PI*2/9;
-      bead(side*3.15+Math.sin(a)*.8,at+2.96+.48*rand(i+10),-9.35+Math.cos(a)*.92,
-        .87,.78,.88,greenery);
-    }
   }
   opening(0,-12.3,1.91,3.80,3.51,true);
   roof({x:0,z:-12.3,half:2.73,depth:1.15,eave:at+3.70,rise:.53,tip:.62,rows:7,hip:.63});
