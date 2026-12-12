@@ -14,6 +14,10 @@
   },
   "scripts": {
     "dev": "node apps/demo-campus/server.mjs 8123",
+    "build": "node scripts/build-wenchang.mjs",
+    "release": "node scripts/build-wenchang.mjs --release",
+    "test": "node --test tests/wenchang.test.mjs",
+    "check": "node packages/workflow-tools/src/campus_cli.mjs fast-gate --campus=wenchang && npm run hygiene && npm run validate:dropins && npm test && npm run build",
     "verify": "node packages/workflow-tools/src/verify_demo3d.mjs",
     "verify:all": "node packages/workflow-tools/src/verify_demo3d.mjs",
     "hygiene": "node packages/workflow-tools/src/hygiene_scan.mjs",
@@ -45,5 +49,8 @@
     "campus-events",
     "monorepo",
     "ai-workflow"
-  ]
+  ],
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
 }

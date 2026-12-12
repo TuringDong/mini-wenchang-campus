@@ -30,3 +30,4 @@ raw_assets/
 video_keyframes/
 _archive/
 _tmp/
+packages/map-system/maps/*/specs/last_gate_report.json
