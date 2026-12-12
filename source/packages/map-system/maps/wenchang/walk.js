@@ -1,0 +1,277 @@
+import * as THREE from '../../../../vendor/three/build/three.module.js';
+import { PlayerController } from '../../../avatar-studio/src/character.js';
+import { buildWenchangWorld, mapBuildings, mapOutline, mapPitches, route, tours } from './wenchang-world.js';
+import { bindJoystick, bindViewGestures } from './touch-controls.js';
+
+const viewport=document.querySelector('.viewport');
+const status=document.querySelector('#game-status');
+const stageName=document.querySelector('#stage-name');
+const stageText=document.querySelector('#stage-text');
+const tourButton=document.querySelector('#tour-button');
+const tourSelect=document.querySelector('#tour-route');
+const aerialButton=document.querySelector('#aerial-button');
+const map=document.querySelector('#minimap');
+const mapCtx=map.getContext('2d');
+const waypointButtons=[...document.querySelectorAll('[data-stop]')];
+const routeById=new Map(route.map(stop=>[stop.id,stop]));
+const keys=new Set();
+const touchMedia=matchMedia('(any-pointer: coarse)');
+const forceTouch=new URLSearchParams(location.search).get('touch')==='1';
+const touchMode=()=>forceTouch||touchMedia.matches||(navigator.maxTouchPoints>0 && innerWidth<1100);
+const languageRoot=document.documentElement;
+languageRoot.classList.toggle('touch-mode',touchMode());
+const movement=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','ShiftLeft','ShiftRight']);
+const world=buildWenchangWorld();
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#d3e3e8');
+scene.fog=new THREE.FogExp2('#d3e3e8',.0035);
+scene.add(world.root);
+scene.add(new THREE.HemisphereLight('#f3f8fb','#9c997d',2.20));
+const sunlight=new THREE.DirectionalLight('#fff0cf',2.06);
+sunlight.position.set(-48,87,74);
+scene.add(sunlight);
+
+let renderer;
+try {
+  renderer=new THREE.WebGLRenderer({antialias:!touchMode(),powerPreference:touchMode()?'default':'high-performance'});
+} catch(error) {
+  status.textContent='浏览器未能启动 WebGL。';
+  viewport.querySelector('.loading').textContent='这个浏览器暂时无法渲染 3D 场景。';
+  throw error;
+}
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.02;
+renderer.domElement.setAttribute('aria-label','文昌校区 3D 场景');
+renderer.domElement.addEventListener('webglcontextlost',event=>{
+  event.preventDefault();
+  status.textContent='3D 渲染已暂停，请刷新重试。';
+});
+viewport.prepend(renderer.domElement);
+viewport.querySelector('.loading').remove();
+
+const camera=new THREE.PerspectiveCamera(49,1,.13,900);
+const movementCamera=new THREE.PerspectiveCamera();
+const player=new PlayerController(scene,world.bounds,world.colliders,{
+  getGroundY:world.getGroundY,
+  isBlocked:world.isBlocked
+});
+player.teleport(world.defaultSpawn.x,world.defaultSpawn.z,Math.PI);
+const avatarShadow=new THREE.Mesh(new THREE.CircleGeometry(.67,28),
+  new THREE.MeshBasicMaterial({color:'#293629',transparent:true,opacity:.24,depthWrite:false}));
+avatarShadow.rotation.x=-Math.PI/2;
+scene.add(avatarShadow);
+let yaw=.12,elevation=.28,distance=9.4,aerial=false;
+let guide=-1, activeStop=null;
+let currentTour=tours.entry;
+let cameraReady=false,aerialScale=1,aerialHeading=0;
+const cameraTarget=new THREE.Vector3();
+const desiredCamera=new THREE.Vector3();
+const target=new THREE.Vector3();
+const origin=new THREE.Vector3();
+const ray=new THREE.Vector3();
+const clamp=THREE.MathUtils.clamp;
+
+function nearestStop(){
+  const {x,z}=player.position;
+  return route.reduce((best,stop)=>Math.hypot(x-stop.x,z-stop.z)<Math.hypot(x-best.x,z-best.z)?stop:best);
+}
+function updateStop(){
+  const stop=nearestStop();
+  if(stop===activeStop)return;
+  activeStop=stop;
+  stageName.textContent=stop.name;
+  stageText.textContent=stop.description;
+  viewport.classList.toggle('museum-view',stop.id==='heritage');
+  waypointButtons.forEach(button=>button.setAttribute('aria-current',button.dataset.stop===stop.id?'location':'false'));
+}
+function stopTour(message=''){
+  if(guide>=0)player.clearMoveGoal();
+  guide=-1;
+  tourButton.textContent='沿路线自动走';
+  tourButton.setAttribute('aria-pressed','false');
+  if(message)status.textContent=message;
+}
+function setAerial(enabled){
+  aerial=enabled;
+  if(enabled){resetJoystick();aerialScale=1;aerialHeading=0;}
+  viewport.classList.toggle('is-aerial',enabled);
+  camera.near=enabled?22:.13;
+  camera.updateProjectionMatrix();
+  aerialButton.setAttribute('aria-pressed',String(enabled));
+  aerialButton.textContent=enabled?'返回步行视角':'全校鸟瞰';
+  cameraReady=false;
+}
+function jumpTo(id){
+  stopTour();
+  const stop=routeById.get(id);
+  [yaw,elevation,distance]=stop.camera;
+  player.teleport(stop.x,stop.z,yaw+Math.PI);
+  setAerial(false);
+  status.textContent='已到达'+stop.name;
+  updateStop();
+}
+function toggleTour(){
+  if(guide>=0){stopTour('已暂停自动导览');return;}
+  currentTour=tours[tourSelect.value];
+  jumpTo(currentTour.start);
+  guide=0;
+  tourButton.textContent='暂停导览';
+  tourButton.setAttribute('aria-pressed','true');
+  status.textContent='正在步行前往'+routeById.get(currentTour.end).name;
+  player.setMoveGoal(...currentTour.points[0]);
+}
+function updateTour(){
+  if(guide<0)return;
+  const [x,z]=currentTour.points[guide];
+  const remain=Math.hypot(x-player.position.x,z-player.position.z);
+  if(remain>.72)return;
+  guide++;
+  if(guide===currentTour.points.length){
+    stopTour('导览结束，已到达'+routeById.get(currentTour.end).name);
+    return;
+  }
+  player.setMoveGoal(...currentTour.points[guide]);
+}
+function updateCamera(dt){
+  const p=player.position;
+  const lensRatio=Math.tan(49*Math.PI/360)/Math.tan(camera.fov*Math.PI/360);
+  const orbitDistance=aerial?Math.max(440,420/camera.aspect)*aerialScale*lensRatio:distance;
+  const pitch=aerial?1.33:elevation;
+  const horizontal=orbitDistance*Math.cos(pitch);
+  const heading=aerial?aerialHeading:yaw;
+  if(aerial)target.set(-27,0,-94);
+  else target.set(p.x,p.y+1.65,p.z-.9);
+  desiredCamera.set(target.x+Math.sin(heading)*horizontal,target.y+Math.sin(pitch)*orbitDistance,
+    target.z+Math.cos(heading)*horizontal);
+  scene.fog.density=aerial?.00088:.0035;
+  // Pull the camera forward if the requested position crosses a building.
+  if(!aerial){
+    origin.copy(target);
+    ray.copy(desiredCamera).sub(origin);
+    for(let i=2;i<=18;i++){
+      const t=i/18;
+      const x=origin.x+ray.x*t,z=origin.z+ray.z*t;
+      if(world.isObstructed(x,z,.18)){
+        desiredCamera.copy(origin).addScaledVector(ray,Math.max(.14,(i-2)/18));
+        break;
+      }
+    }
+  }
+  const smoothing=cameraReady?1-Math.exp(-dt*13):1;
+  camera.position.lerp(desiredCamera,smoothing);
+  cameraTarget.lerp(target,smoothing);
+  camera.lookAt(cameraTarget);
+  movementCamera.position.set(Math.sin(yaw)*8,2,Math.cos(yaw)*8);
+  movementCamera.lookAt(0,1,0);
+  movementCamera.updateMatrixWorld();
+  cameraReady=true;
+  avatarShadow.position.set(p.x,world.getGroundY(p.x,p.z)+.123,p.z);
+}
+function drawMiniMap(){
+  const w=map.width,h=map.height;
+  const scale=Math.min((w-15)/350,(h-18)/365);
+  const point=(x,z)=>[w*.5+(x+28)*scale,h*.5+(z+94)*scale];
+  mapCtx.clearRect(0,0,w,h);
+  mapCtx.fillStyle='#eee9da';mapCtx.fillRect(0,0,w,h);
+  function parcel(ring,color){
+    mapCtx.beginPath();
+    ring.forEach(([x,z],i)=>{const p=point(x,z);if(i)mapCtx.lineTo(...p);else mapCtx.moveTo(...p);});
+    mapCtx.closePath();
+    mapCtx.fillStyle=color;mapCtx.fill();
+  }
+  parcel(mapOutline,'#dce3c6');
+  mapPitches.forEach(p=>parcel(p,'#91ad7e'));
+  mapBuildings.forEach((p,i)=>parcel(p,i===4||i===14?'#b96c5d':'#ad9a85'));
+  const tour=tours[tourSelect.value];
+  const start=routeById.get(tour.start);
+  mapCtx.beginPath();
+  [[start.x,start.z],...tour.points].forEach(([x,z],i)=>{const p=point(x,z);if(i)mapCtx.lineTo(...p);else mapCtx.moveTo(...p);});
+  mapCtx.strokeStyle='#8a5137';mapCtx.setLineDash([3,2]);mapCtx.lineWidth=1.35;mapCtx.stroke();mapCtx.setLineDash([]);
+  route.forEach(stop=>{
+    mapCtx.beginPath();mapCtx.arc(...point(stop.x,stop.z),2.1,0,Math.PI*2);
+    mapCtx.fillStyle='#89644d';mapCtx.fill();
+  });
+  const [x,y]=point(player.position.x,player.position.z);
+  mapCtx.beginPath();mapCtx.arc(x,y,4.1,0,Math.PI*2);
+  mapCtx.fillStyle='#376b63';mapCtx.fill();mapCtx.strokeStyle='#fff8e9';mapCtx.lineWidth=2;mapCtx.stroke();
+}
+function resize(){
+  const width=viewport.clientWidth,height=viewport.clientHeight;
+  if(!width||!height)return;
+  const touch=touchMode();
+  languageRoot.classList.toggle('touch-mode',touch);
+  const desiredRatio=Math.min(devicePixelRatio||1,touch?1.25:1.65);
+  if(renderer.getPixelRatio()!==desiredRatio)renderer.setPixelRatio(desiredRatio);
+  camera.aspect=width/height;
+  camera.fov=camera.aspect<1
+    ?clamp(2*Math.atan(Math.tan(49*Math.PI/360)/camera.aspect)*180/Math.PI,49,66)
+    :49;
+  camera.updateProjectionMatrix();
+  renderer.setSize(width,height,false);
+}
+function setKey(code,value){
+  if(!movement.has(code))return;
+  if(value)keys.add(code);
+  else keys.delete(code);
+  if(value&&guide>=0)stopTour('已切换为自由走动');
+}
+function clearKeys(){
+  keys.clear();
+  resetJoystick();
+  resetLook();
+}
+window.addEventListener('keydown',event=>{
+  if(event.ctrlKey||event.altKey||event.metaKey)return;
+  if(event.target?.tagName==='SELECT')return;
+  if(movement.has(event.code)){
+    event.preventDefault();setKey(event.code,true);
+  }
+  if(event.code==='Escape')stopTour('已暂停自动导览');
+});
+window.addEventListener('keyup',event=>setKey(event.code,false));
+const resetJoystick=bindJoystick(document.querySelector('#walk-stick'),document.querySelector('.stick-knob'),
+  document.querySelector('#touch-run'),(x,y,magnitude,running)=>{
+    if(magnitude&&guide>=0)stopTour('已切换为自由走动');
+    player.setTouchJoy(x,y,magnitude,running,magnitude>0);
+  });
+const resetLook=bindViewGestures(renderer.domElement,{
+  onRotate(dx,dy){
+    if(aerial){aerialHeading-=dx*.0048;return;}
+    yaw-=dx*.0062;
+    elevation=clamp(elevation+dy*.0046,.12,.81);
+  },
+  onZoom(factor){
+    if(aerial)aerialScale=clamp(aerialScale*factor,.48,1.24);
+    else distance=clamp(distance*factor,4.6,25);
+  }
+});
+window.addEventListener('blur',clearKeys);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearKeys();});
+touchMedia.addEventListener('change',()=>{clearKeys();resize();});
+waypointButtons.forEach(button=>button.addEventListener('click',()=>jumpTo(button.dataset.stop)));
+tourSelect.addEventListener('change',()=>stopTour('已选路线，可点击自动步行。'));
+tourButton.addEventListener('click',toggleTour);
+aerialButton.addEventListener('click',()=>setAerial(!aerial));
+new ResizeObserver(resize).observe(viewport);
+resize();
+jumpTo('gate');
+status.textContent='可以自由走动，或沿路线自动导览。';
+let lastFrame=performance.now(),nextMap=0;
+function animate(now){
+  const dt=clamp((now-lastFrame)/1000,.001,.16);
+  lastFrame=now;
+  const steps=Math.ceil(dt/.028);
+  for(let i=0;i<steps;i++){
+    updateTour();
+    player.update(dt/steps,keys,movementCamera);
+  }
+  updateCamera(dt);
+  updateStop();
+  if(now>=nextMap){drawMiniMap();nextMap=now+50;}
+  renderer.render(scene,camera);
+  requestAnimationFrame(animate);
+}
+updateCamera(1);
+renderer.render(scene,camera);
+requestAnimationFrame(animate);

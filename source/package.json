@@ -1,0 +1,49 @@
+{
+  "name": "campus-open-suite",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Modular open-source 3D watercolor-pixel campus platform: Art Engine, World Kits (Site Compiler v2), 128x128 Avatar Studio, Map & Activities Systems, Virtual Community & AI Club Architect, Mini-Games, and Workflow v4.2 Hard-Locked Quality Toolchain.",
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "node apps/demo-campus/server.mjs 8123",
+    "verify": "node packages/workflow-tools/src/verify_demo3d.mjs",
+    "verify:all": "node packages/workflow-tools/src/verify_demo3d.mjs",
+    "hygiene": "node packages/workflow-tools/src/hygiene_scan.mjs",
+    "validate:dropins": "node packages/workflow-tools/src/validate_dropins.mjs",
+    "test:workflow": "node packages/workflow-tools/src/test_workflow_v33.mjs",
+    "route": "node packages/workflow-tools/src/campus_cli.mjs route",
+    "init-map": "node packages/workflow-tools/src/campus_cli.mjs init-map",
+    "import-osm": "node packages/workflow-tools/src/campus_cli.mjs import-osm",
+    "scan-grid": "node packages/workflow-tools/src/campus_cli.mjs scan-grid",
+    "status": "node packages/workflow-tools/src/campus_cli.mjs status --map=starter-template",
+    "shard-zones": "node packages/workflow-tools/src/campus_cli.mjs shard-zones",
+    "basemap-lock": "node packages/workflow-tools/src/campus_cli.mjs basemap-lock",
+    "pano-ingest": "node packages/workflow-tools/src/campus_cli.mjs pano-ingest",
+    "compile-site": "node packages/workflow-tools/src/campus_cli.mjs compile-site",
+    "validate:blueprint": "node packages/workflow-tools/src/campus_cli.mjs validate-blueprint",
+    "fast-gate": "node packages/workflow-tools/src/campus_cli.mjs fast-gate --campus=starter-template",
+    "road-xray": "node packages/workflow-tools/src/campus_cli.mjs road-xray --campus=starter-template",
+    "audit-seams": "node packages/workflow-tools/src/verify_shot.mjs --campus=starter-template --audit-seams --no-hud",
+    "check:starter": "node packages/workflow-tools/src/campus_cli.mjs check --campus=starter-template --all-gates"
+  },
+  "keywords": [
+    "threejs",
+    "3d-campus",
+    "watercolor",
+    "pixel-art",
+    "voxel-avatar",
+    "virtual-community",
+    "campus-map",
+    "campus-events",
+    "monorepo",
+    "ai-workflow"
+  ]
+}

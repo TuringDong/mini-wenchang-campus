@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>迷你校园 · 曲靖一中文昌校区</title>
+<style>
+:root{color-scheme:light;--paper:#f5f1e6;--surface:#fcf8ed;--ink:#233b31;--muted:#57675a;--line:#d9d6c4;--pine:#365e4e;--terra:#a15d46}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif}button,select{font:inherit;cursor:pointer}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #4c8876;outline-offset:3px}
+main{width:min(100% - 40px,1376px);margin:auto;padding:32px 0 20px}header{display:flex;gap:24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+h1,h2,p{margin:0}h1{font-size:clamp(1.75rem,4.65vw,3.6rem);line-height:1.09;letter-spacing:-.068em;font-weight:740}
+.context{font-size:.85rem;color:var(--muted);letter-spacing:.07em;margin-bottom:8px}.controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.btn{border:1px solid #c9ccba;border-radius:10px;background:transparent;color:var(--ink);padding:9px 14px;min-height:42px;font-size:.91rem;font-weight:600}
+.btn:hover,.btn[aria-pressed=true]{background:#e6e7d7}.btn-primary{background:var(--pine);border-color:var(--pine);color:#fffaf0}.btn-primary:hover,.btn-primary[aria-pressed=true]{background:#25483b}
+.viewport{height:clamp(365px,60vh,680px);position:relative;overflow:hidden;border-radius:18px;background:#c9d9d9;isolation:isolate;box-shadow:0 16px 36px #35413319}
+.viewport>canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.viewport>canvas:active{cursor:grabbing}
+.loading{display:grid;place-content:center;height:100%;color:#28453c;text-align:center;padding:20px}
+.location{position:absolute;top:18px;left:18px;max-width:min(305px,60%);background:#f8f3e6ed;box-shadow:0 3px 16px #23382a15;padding:12px 16px 14px;border:1px solid #fff6;border-radius:12px;pointer-events:none}
+.location h2{font-size:1.16rem;letter-spacing:-.035em;line-height:1.35}.location p{color:#4f5b4e;font-size:.81rem;line-height:1.5;margin-top:4px}
+.museum-view .location{padding:8px 12px 9px}
+.is-aerial .location{display:none}
+.map-card{position:absolute;right:17px;bottom:17px;display:grid;width:124px;gap:0;padding:5px;border-radius:12px;background:#f5efe2ec;box-shadow:0 4px 20px #24392f26;pointer-events:none}
+.map-card canvas{width:100%;height:auto;border-radius:8px;display:block}.map-card span{display:block;text-align:center;font-size:10px;letter-spacing:.17em;padding:4px;color:#53685b}
+.hints{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.80rem;color:#4b604f;padding:13px 0 0}.hints kbd{font:600 .75rem system-ui;color:var(--ink);border:1px solid #d4d3c0;padding:2px 5px;border-radius:4px;background:#efe9da}
+.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.stop{min-height:49px;text-align:left;border:1px solid #dcd8c6;border-radius:9px;background:#f9f5e9;color:#42584a;font-size:.88rem;padding:9px 12px;display:flex;align-items:center;gap:8px;font-weight:600}
+.stop::before{content:"";flex:0 0 7px;aspect-ratio:1;border-radius:50%;background:#ac926e}.stop:hover{background:#edeadb}.stop[aria-current=location]{border-color:#678270;background:#e5ebda;color:#304f3e}.stop[aria-current=location]::before{background:var(--pine)}
+footer{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;font-size:.73rem;color:var(--muted);margin-top:15px}footer a{color:inherit}
+.touch-controls,.touch-hints{display:none}
+.touch-mode .touch-controls{display:flex;align-items:flex-end;gap:9px;position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:12px}
+.touch-mode .touch-hints{display:flex}
+.touch-mode .keyboard-hints,.is-aerial .touch-controls{display:none}
+.walk-stick{position:relative;width:104px;height:104px;border-radius:50%;touch-action:none;user-select:none;background:#21372db5;border:1px solid #f4f1d982;box-shadow:0 4px 17px #15271948;cursor:grab}
+.walk-stick::before{content:"";position:absolute;inset:17px;border:1px solid #f6f2d96b;border-radius:50%;pointer-events:none}
+.walk-stick::after{content:"";position:absolute;left:calc(50% - 3px);top:8px;width:6px;height:6px;border-radius:50%;background:#f3efda9c;pointer-events:none}
+.stick-knob{position:absolute;left:50%;top:50%;width:41px;height:41px;border-radius:50%;background:#f3e8cde8;border:1px solid #fdf8e4;box-shadow:0 3px 9px #1523188a;transform:translate(-50%, -50%);pointer-events:none}
+.walk-stick.is-held .stick-knob{background:#fff1ca}
+.touch-run{width:44px;height:44px;border-radius:50%;border:1px solid #f4f1d982;touch-action:manipulation;color:#fff9e9;background:#273e32d4;font-weight:700;box-shadow:0 3px 11px #15271938}
+.touch-run[aria-pressed=true]{color:#22392f;background:#f4e1b6;border-color:#fff5d9}
+.touch-mode .controls .btn,.touch-mode .stop{min-height:44px;touch-action:manipulation}
+.touch-mode .viewport{overscroll-behavior:contain}
+@media(max-width:640px){main{width:calc(100% - 22px);padding-top:18px}header{align-items:start;flex-direction:column;gap:11px}h1{letter-spacing:-.045em}.controls{justify-content:flex-start}.viewport{border-radius:13px;height:clamp(360px,64vh,560px)}.route{grid-template-columns:repeat(2,minmax(0,1fr))}.map-card{width:89px;bottom:10px;right:10px}.location{top:10px;left:10px;padding:9px 11px;max-width:74%}.location h2{font-size:1rem}.location p{font-size:.73rem}}
+@media(max-width:640px){
+  .touch-mode main{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(14px,env(safe-area-inset-bottom))}
+  .touch-mode header{gap:9px;margin-bottom:11px}
+  .touch-mode .context{margin-bottom:3px}
+  .touch-mode .controls{gap:5px;width:100%}
+  .touch-mode .controls .btn{padding:7px 8px;white-space:nowrap}
+  .touch-mode .controls select{font-size:16px;max-width:100%}
+  .touch-mode .viewport{height:clamp(345px,55svh,550px)}
+  .touch-mode .map-card{top:10px;bottom:auto;width:74px}
+  .touch-mode .location{max-width:calc(100% - 99px)}
+  .touch-mode .map-card span{letter-spacing:.06em}
+  .touch-mode .route{margin-top:9px;gap:5px}
+  .touch-mode .stop{padding:6px 9px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .touch-mode main{width:calc(100% - 24px);padding-top:max(8px,env(safe-area-inset-top))}
+  .touch-mode header{margin-bottom:8px;gap:8px}
+  .touch-mode h1{font-size:1.55rem}
+  .touch-mode .context{margin-bottom:3px}
+  .touch-mode .viewport{height:max(235px,65svh)}
+  .touch-mode .map-card{width:76px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><p class="context">曲靖一中 · 文昌校区</p><h1>迷你校园</h1></div>
+    <div class="controls" aria-label="导览控制">
+      <button class="btn btn-primary" id="tour-button" type="button" aria-pressed="false">沿路线自动走</button>
+      <select class="btn" id="tour-route" aria-label="选择自动导览路线">
+        <option value="entry">正门到紫光楼</option>
+        <option value="center">台阶到活动中心</option>
+        <option value="field">紫光楼到田径场</option>
+        <option value="heritage">田径场到博物馆</option>
+      </select>
+      <button class="btn" id="aerial-button" type="button" aria-pressed="false">全校鸟瞰</button>
+    </div>
+  </header>
+  <section class="viewport" aria-label="迷你校园游览">
+    <p class="loading">正在载入文昌校区…</p>
+    <aside class="location" aria-label="当前位置"><h2 id="stage-name">建设路正门</h2><p id="stage-text">从校名墙和门房之间进入校园。</p></aside>
+    <div class="map-card"><canvas id="minimap" width="132" height="147" aria-label="校园位置和所选路线略图"></canvas><span>校园路线</span></div>
+    <div class="touch-controls" role="group" aria-label="触屏移动">
+      <div class="walk-stick" id="walk-stick" role="img" aria-label="移动摇杆，拖向要走的方向">
+        <span class="stick-knob" aria-hidden="true"></span>
+      </div>
+      <button type="button" class="touch-run" id="touch-run" aria-label="快跑" aria-pressed="false">跑</button>
+    </div>
+  </section>
+  <nav class="route" aria-label="跳转到地标">
+    <button class="stop" type="button" data-stop="gate" aria-current="location">建设路正门</button>
+    <button class="stop" type="button" data-stop="stairs">入口台阶</button>
+    <button class="stop" type="button" data-stop="statue">孔子像</button>
+    <button class="stop" type="button" data-stop="hall">紫光楼</button>
+    <button class="stop" type="button" data-stop="center">紫薇花活动中心</button>
+    <button class="stop" type="button" data-stop="field">田径场</button>
+    <button class="stop" type="button" data-stop="heritage">爨文化博物馆</button>
+  </nav>
+  <p class="hints keyboard-hints"><kbd>WASD</kbd><span>移动</span><kbd>Shift</kbd><span>快跑</span><span>拖动视角 · 滚轮缩放</span></p>
+  <p class="hints touch-hints">左下摇杆移动 · 拖动场景转向 · 双指捏合缩放</p>
+  <footer><p id="game-status" role="status">正在载入场景</p>
+    <p><a href="https://github.com/chuqidai-dev/campus-open-suite" target="_blank" rel="noopener">Campus Open Suite Contributors</a> · 文昌校区地图与试玩模式为本次制作 · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 贡献者</a></p>
+  </footer>
+</main>
+<script type="module" src="./walk.js"></script>
+</body>
+</html>
