@@ -1,0 +1,355 @@
+{
+  "schemaVersion": "world-manifest/v1",
+  "workflowVersion": "v3.4",
+  "mapId": "wenchang",
+  "mapName": "曲靖一中 · 文昌校区",
+  "updatedAt": "2026-12-12T13:13:39.338Z",
+  "grid": {
+    "minX": -200,
+    "maxX": 300,
+    "minZ": -300,
+    "maxZ": 150,
+    "stepM": 50,
+    "cols": 10,
+    "rows": 9
+  },
+  "entities": [
+    {
+      "id": "east-wing",
+      "name": "右侧围合楼群",
+      "kind": "building",
+      "subtype": "building",
+      "tier": "L1",
+      "priority": "P0",
+      "bbox": {
+        "minX": 121.63196595846117,
+        "maxX": 194.0361656721006,
+        "minZ": -84.06018083267145,
+        "maxZ": 14.071670337983718
+      },
+      "heightM": 19,
+      "ownerFile": null,
+      "blueprintFile": null,
+      "locked": false,
+      "manualSignOff": false,
+      "evidenceNote": "",
+      "gridCells": [
+        "G5",
+        "H5",
+        "G6",
+        "H6",
+        "G7",
+        "H7"
+      ]
+    },
+    {
+      "id": "gate-wing",
+      "name": "建设路沿街楼",
+      "kind": "building",
+      "subtype": "building",
+      "tier": "L1",
+      "priority": "P0",
+      "bbox": {
+        "minX": 29.24451517256998,
+        "maxX": 72.26797123775958,
+        "minZ": 36.668031823816854,
+        "maxZ": 64.38098759721217
+      },
+      "heightM": 12,
+      "ownerFile": null,
+      "blueprintFile": null,
+      "locked": false,
+      "manualSignOff": false,
+      "evidenceNote": "",
+      "gridCells": [
+        "E7",
+        "F7",
+        "E8",
+        "F8"
+      ]
+    },
+    {
+      "id": "blue-hall",
+      "name": "蓝顶场馆",
+      "kind": "building",
+      "subtype": "building",
+      "tier": "L1",
+      "priority": "P0",
+      "bbox": {
+        "minX": 63.375038816477726,
+        "maxX": 115.15848915028502,
+        "minZ": -84.98758735706832,
+        "maxZ": -15.751504030499497
+      },
+      "heightM": 16,
+      "ownerFile": null,
+      "blueprintFile": null,
+      "locked": false,
+      "manualSignOff": false,
+      "evidenceNote": "",
+      "gridCells": [
+        "F5",
+        "G5",
+        "F6",
+        "G6"
+      ]
+    },
+    {
+      "id": "hall",
+      "name": "紫光楼",
+      "kind": "building",
+      "subtype": "building",
+      "tier": "L1",
+      "priority": "P0",
+      "bbox": {
+        "minX": -65.68904136171503,
+        "maxX": 41.567636233656856,
+        "minZ": -74.63883510425373,
+        "maxZ": -2.4094261389618126
+      },
+      "heightM": 20.5,
+      "ownerFile": null,
+      "blueprintFile": null,
+      "locked": false,
+      "manualSignOff": false,
+      "evidenceNote": "",
+      "gridCells": [
+        "C5",
+        "D5",
+        "E5",
+        "C6",
+        "D6",
+        "E6"
+      ]
+    },
+    {
+      "id": "courtyard",
+      "name": "庭院配楼",
+      "kind": "building",
+      "subtype": "building",
+      "tier": "L1",
+      "priority": "P0",
+      "bbox": {
+        "minX": -29.669580687555438,
+        "maxX": -2.4749090716222497,
+        "minZ": -145.83748975299835,
+        "maxZ": -116.9741100337904
+      },
+      "heightM": 7,
+      "ownerFile": null,
+      "blueprintFile": null,
+      "locked": false,
+      "manualSignOff": false,
+      "evidenceNote": "",
+      "gridCells": [
+        "D4"
+      ]
+    },
+    {
+      "id": "west-wing",
+      "name": "球场旁小楼",
+      "kind": "building",
+      "subtype": "building",
+      "tier": "L1",
+      "priority": "P0",
+      "bbox": {
+        "minX": -52.34519053389377,
+        "maxX": -26.70480204141304,
+        "minZ": -117.35199224364058,
+        "maxZ": -75.45588552069952
+      },
+      "heightM": 7,
+      "ownerFile": null,
+      "blueprintFile": null,
+      "locked": false,
+      "manualSignOff": false,
+      "evidenceNote": "",
+      "gridCells": [
+        "C4",
+        "D4",
+        "C5",
+        "D5"
+      ]
+    },
+    {
+      "id": "center",
+      "name": "紫薇花活动中心",
+      "kind": "building",
+      "subtype": "building",
+      "tier": "L1",
+      "priority": "P0",
+      "bbox": {
+        "minX": -129.50115237899635,
+        "maxX": -64.74894493277928,
+        "minZ": -12.604507920765663,
+        "maxZ": 35.127481972836335
+      },
+      "heightM": 12.5,
+      "ownerFile": null,
+      "blueprintFile": null,
+      "locked": false,
+      "manualSignOff": false,
+      "evidenceNote": "",
+      "gridCells": [
+        "B6",
+        "C6",
+        "B7",
+        "C7"
+      ]
+    },
+    {
+      "id": "annex",
+      "name": "活动中心后楼",
+      "kind": "building",
+      "subtype": "building",
+      "tier": "L1",
+      "priority": "P0",
+      "bbox": {
+        "minX": -86.34753738565534,
+        "maxX": -56.36088646599609,
+        "minZ": -44.6405376479886,
+        "maxZ": -12.67359932181925
+      },
+      "heightM": 12,
+      "ownerFile": null,
+      "blueprintFile": null,
+      "locked": false,
+      "manualSignOff": false,
+      "evidenceNote": "",
+      "gridCells": [
+        "C6"
+      ]
+    },
+    {
+      "id": "library",
+      "name": "图书馆",
+      "kind": "building",
+      "subtype": "building",
+      "tier": "L1",
+      "priority": "P0",
+      "bbox": {
+        "minX": -13.513938465881793,
+        "maxX": 33.74823095282591,
+        "minZ": -261.51239479452704,
+        "maxZ": -223.41081630863906
+      },
+      "heightM": 19,
+      "ownerFile": null,
+      "blueprintFile": null,
+      "locked": false,
+      "manualSignOff": false,
+      "evidenceNote": "",
+      "gridCells": [
+        "D1",
+        "E1",
+        "D2",
+        "E2"
+      ]
+    },
+    {
+      "id": "track-wing",
+      "name": "田径场侧楼",
+      "kind": "building",
+      "subtype": "building",
+      "tier": "L1",
+      "priority": "P0",
+      "bbox": {
+        "minX": 10.699044778008194,
+        "maxX": 90.50831983580464,
+        "minZ": -227.97264163221152,
+        "maxZ": -134.42895290213073
+      },
+      "heightM": 16,
+      "ownerFile": null,
+      "blueprintFile": null,
+      "locked": false,
+      "manualSignOff": false,
+      "evidenceNote": "",
+      "gridCells": [
+        "E2",
+        "F2",
+        "E3",
+        "F3",
+        "E4",
+        "F4"
+      ]
+    },
+    {
+      "id": "arc",
+      "name": "弧形楼",
+      "kind": "building",
+      "subtype": "building",
+      "tier": "L1",
+      "priority": "P0",
+      "bbox": {
+        "minX": -24.490296886102513,
+        "maxX": 21.67586794730203,
+        "minZ": -202.18847480889426,
+        "maxZ": -171.32173307961213
+      },
+      "heightM": 17,
+      "ownerFile": null,
+      "blueprintFile": null,
+      "locked": false,
+      "manualSignOff": false,
+      "evidenceNote": "",
+      "gridCells": [
+        "D2",
+        "E2",
+        "D3",
+        "E3"
+      ]
+    },
+    {
+      "id": "far-wing",
+      "name": "田径场后楼",
+      "kind": "building",
+      "subtype": "building",
+      "tier": "L1",
+      "priority": "P0",
+      "bbox": {
+        "minX": 147.97674355392297,
+        "maxX": 181.4034659836355,
+        "minZ": -177.1988438774667,
+        "maxZ": -130.0589048428895
+      },
+      "heightM": 18,
+      "ownerFile": null,
+      "blueprintFile": null,
+      "locked": false,
+      "manualSignOff": false,
+      "evidenceNote": "",
+      "gridCells": [
+        "G3",
+        "H3",
+        "G4",
+        "H4"
+      ]
+    },
+    {
+      "id": "road_network",
+      "name": "路网与路口 (2 条主次干道)",
+      "kind": "landscape",
+      "subtype": "road",
+      "tier": "ENV",
+      "priority": "P0",
+      "bbox": {
+        "minX": -190.8,
+        "maxX": 259.9,
+        "minZ": -294.9,
+        "maxZ": 122.8
+      },
+      "heightM": null,
+      "ownerFile": null,
+      "blueprintFile": null,
+      "locked": false,
+      "manualSignOff": false,
+      "evidenceNote": "",
+      "gridCells": [
+        "A1",
+        "…",
+        "F6"
+      ]
+    }
+  ]
+}

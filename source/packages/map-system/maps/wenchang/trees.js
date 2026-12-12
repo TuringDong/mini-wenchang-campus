@@ -1,9 +1,19 @@
 import * as THREE from '../../../../vendor/three/build/three.module.js';
 import source from './scene-data.js';
 import { toMuseum } from './museum-entrance.js';
-import { circle, groundHeight, tau, toLocal } from './plan.js';
+import { circle, groundHeight, tau, toLocal, mapOutline, mapPaths, mapPitches } from './plan.js';
+import { inside } from './collision.js';
+import { route } from './routes.js';
 
-export function buildTrees({ root, floor }) {
+function nearPath(x,z) {
+  return mapPaths.some(path=>path.slice(1).some(([u,v],i)=>{
+    const [a,b]=path[i], dx=u-a, dz=v-b;
+    const t=Math.min(1,Math.max(0,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)));
+    return Math.hypot(x-a-t*dx,z-b-t*dz)<3.6;
+  }));
+}
+
+export function buildTrees({ root, floor, footprints }) {
   const foliage=['#617944','#6a854c','#7b9558','#526e46','#8ca466'];
   const treeGeometry=new THREE.IcosahedronGeometry(1,1);
   const treeGroups=foliage.map(()=>[]);
@@ -20,13 +30,36 @@ export function buildTrees({ root, floor }) {
           r*.72,r*.74+(i===6?.42:0),r*.71]);
     }
   }
-  for(const object of source.objects){
-    if(object.type!=='tree')continue;
-    const [x,z]=toLocal([object.x,object.y]);
+  const trunks=[];
+  function plant(u,v,r,h,seed) {
+    const [x,z]=toLocal([u,v]);
     const [along,front]=toMuseum(x,z);
-    if(Math.abs(along)<15.7&&front>1.65&&front<30)continue;
-    if(Math.abs(x)<12.0&&z>-23&&z<80)continue;
-    addTree(x,z,object.r,object.h,object.seed);
+    if(Math.abs(along)<16 && front>-8 && front<30) return;
+    if(Math.abs(x)<18 && z>-35 && z<84) return;
+    if(u<-100 && v>96 && v<116) return;
+    if(u>-25 && u<23 && v>9 && v<45) return;
+    if(!inside(mapOutline,x,z) || nearPath(x,z)) return;
+    if(route.some(p=>Math.hypot(p.x-x,p.z-z)<6)) return;
+    if(trunks.some(([a,b])=>Math.hypot(x-a,z-b)<4.6)) return;
+    if(mapPitches.some(p=>inside(p,x,z)) || footprints.some(p=>inside(p,x,z))) return;
+    trunks.push([x,z]);
+    addTree(x,z,r,h,seed);
+  }
+  for(const object of source.objects){
+    if(object.type==='tree')plant(object.x,object.y,object.r,object.h,object.seed);
+  }
+  // Approximate the visible canopy belts. Keep all courts, entrances, paths and
+  // built footprints clear, including the relocated front row of courts.
+  for(const [lo,hi,left,right] of [
+    [-158,-130,-79,131],[-127,-54,-83,132],[-51,17,-132,-63],
+    [26,90,-116,-32],[-34,87,59,135],[47,137,-30,58],
+    [90,147,65,136],[-38,18,-4,7]
+  ]){
+    for(let u=lo;u<hi;u+=7) for(let v=left;v<right;v+=7){
+      const seed=Math.sin(u*38+v*17);
+      if(seed<-.42)continue;
+      plant(u+seed*2,v+Math.sin(v+u)*2,2.6+.9*seed,6.5+1.6*seed,seed);
+    }
   }
   for(const side of [-1,1])for(const z of [28,14,-1,-16]){
     addTree(side*(z===14?15.4:14.7),z,2.65,6.1,side+z*.16);

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
 <title>迷你校园 · 曲靖一中文昌校区</title>
 <style>
 :root{color-scheme:light;--paper:#f5f1e6;--surface:#fcf8ed;--ink:#233b31;--muted:#57675a;--line:#d9d6c4;--pine:#365e4e;--terra:#a15d46}
@@ -19,6 +20,8 @@ h1,h2,p{margin:0}h1{font-size:clamp(1.75rem,4.65vw,3.6rem);line-height:1.09;lett
 .location h2{font-size:1.16rem;letter-spacing:-.035em;line-height:1.35}.location p{color:#4f5b4e;font-size:.81rem;line-height:1.5;margin-top:4px}
 .museum-view .location{padding:8px 12px 9px}
 .is-aerial .location{display:none}
+#library-label{position:absolute;transform:translate(-50%,-100%);font-family:inherit;font-weight:600;font-size:12px;color:#fff;background:#25483bec;border:1px solid #fff9;border-radius:6px;padding:4px 9px;cursor:pointer;box-shadow:0 2px 5px #112c2740}
+#library-label::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#25483b}
 .map-card{position:absolute;right:17px;bottom:17px;display:grid;width:124px;gap:0;padding:5px;border-radius:12px;background:#f5efe2ec;box-shadow:0 4px 20px #24392f26;pointer-events:none}
 .map-card canvas{width:100%;height:auto;border-radius:8px;display:block}.map-card span{display:block;text-align:center;font-size:10px;letter-spacing:.17em;padding:4px;color:#53685b}
 .hints{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.80rem;color:#4b604f;padding:13px 0 0}.hints kbd{font:600 .75rem system-ui;color:var(--ink);border:1px solid #d4d3c0;padding:2px 5px;border-radius:4px;background:#efe9da}
@@ -74,6 +77,7 @@ footer{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;fo
         <option value="entry">正门到紫光楼</option>
         <option value="center">台阶到活动中心</option>
         <option value="field">紫光楼到田径场</option>
+        <option value="library">田径场到图书馆</option>
         <option value="heritage">田径场到博物馆</option>
       </select>
       <button class="btn" id="aerial-button" type="button" aria-pressed="false">全校鸟瞰</button>
@@ -81,6 +85,7 @@ footer{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;fo
   </header>
   <section class="viewport" aria-label="迷你校园游览">
     <p class="loading">正在载入文昌校区…</p>
+    <button type="button" id="library-label" aria-label="跳转到图书馆" hidden>图书馆</button>
     <aside class="location" aria-label="当前位置"><h2 id="stage-name">建设路正门</h2><p id="stage-text">从校名墙和门房之间进入校园。</p></aside>
     <div class="map-card"><canvas id="minimap" width="132" height="147" aria-label="校园位置和所选路线略图"></canvas><span>校园路线</span></div>
     <div class="touch-controls" role="group" aria-label="触屏移动">
@@ -97,6 +102,7 @@ footer{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;fo
     <button class="stop" type="button" data-stop="hall">紫光楼</button>
     <button class="stop" type="button" data-stop="center">紫薇花活动中心</button>
     <button class="stop" type="button" data-stop="field">田径场</button>
+    <button class="stop" type="button" data-stop="library">图书馆</button>
     <button class="stop" type="button" data-stop="heritage">爨文化博物馆</button>
   </nav>
   <p class="hints keyboard-hints"><kbd>WASD</kbd><span>移动</span><kbd>Shift</kbd><span>快跑</span><span>拖动视角 · 滚轮缩放</span></p>

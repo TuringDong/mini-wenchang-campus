@@ -1,10 +1,10 @@
 import * as THREE from '../../../../vendor/three/build/three.module.js';
 
-const angle=-Math.PI/2-.46;
+const angle=Math.PI/2+.46;
 const c=Math.cos(angle),s=Math.sin(angle);
 // Origin follows the southern edge of the existing heritage precinct.
 // Local +z faces geographic south, and the inner court lies behind the gate.
-const origin=[34.60,-174.46];
+const origin=[-34.60,-174.46];
 const terrace=.65;
 const stairRun=2.75;
 export const museumCamera=[-angle,.14,13.7];

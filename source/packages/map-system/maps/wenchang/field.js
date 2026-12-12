@@ -1,5 +1,6 @@
 import * as THREE from '../../../../vendor/three/build/three.module.js';
 import source from './scene-data.js';
+import { trackPoint } from './layout.js';
 import { groundHeight, toLocal } from './plan.js';
 
 const blend = THREE.MathUtils.lerp;
@@ -17,7 +18,7 @@ export function buildField({ root, fill }) {
     root.add(mesh);
   }
   function detailPoint([x,z,y]) {
-    const [u,v]=toLocal([x,z]);
+    const [u,v]=toLocal(trackPoint([x,z]));
     return [u,groundHeight(u,v)+y+.07,v];
   }
   for(const detail of source.objects.filter(o=>o.type==='segments')){
@@ -25,7 +26,7 @@ export function buildField({ root, fill }) {
       const pts=segment.map(detailPoint);
       for(let i=1;i<pts.length;i++)pole(pts[i-1],pts[i],detail.flag ? .043 : .079);
       if(!detail.flag&&pts.length===4){
-        const depth=[2.0*Math.sign((pts[0][0]+pts[3][0])*.5+100),0,1.1*Math.sign((pts[0][2]+pts[3][2])*.5+137)];
+        const depth=[2.0*Math.sign((pts[0][0]+pts[3][0])*.5-100),0,1.1*Math.sign((pts[0][2]+pts[3][2])*.5+137)];
         const back=(p)=>p.map((v,i)=>v+depth[i]);
         const rearLeft=back(pts[0]),rearRight=back(pts[3]);
         pole(pts[0],rearLeft,.045);pole(pts[3],rearRight,.045);

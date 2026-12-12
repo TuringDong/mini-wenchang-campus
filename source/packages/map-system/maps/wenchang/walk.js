@@ -1,8 +1,20 @@
 import * as THREE from '../../../../vendor/three/build/three.module.js';
+import { toLocal, aerialHeading as initialHeading, mapPaths, toOverview } from './plan.js';
+import { blocks } from './layout.js';
 import { PlayerController } from '../../../avatar-studio/src/character.js';
 import { buildWenchangWorld, mapBuildings, mapOutline, mapPitches, route, tours } from './wenchang-world.js';
 import { bindJoystick, bindViewGestures } from './touch-controls.js';
 
+const libraryLabel=document.querySelector('#library-label');
+const libraryFootprint=mapBuildings[blocks.findIndex(block=>block.id==='library')];
+const libraryAnchor=new THREE.Vector3();
+for(const [x,z] of libraryFootprint){
+  libraryAnchor.x+=x/libraryFootprint.length;
+  libraryAnchor.z+=z/libraryFootprint.length;
+}
+libraryAnchor.y=23;
+const labelPoint=new THREE.Vector3();
+const aerialFocus=toLocal([69,4]);
 const viewport=document.querySelector('.viewport');
 const status=document.querySelector('#game-status');
 const stageName=document.querySelector('#stage-name');
@@ -50,7 +62,7 @@ renderer.domElement.addEventListener('webglcontextlost',event=>{
 viewport.prepend(renderer.domElement);
 viewport.querySelector('.loading').remove();
 
-const camera=new THREE.PerspectiveCamera(49,1,.13,900);
+const camera=new THREE.PerspectiveCamera(49,1,.13,1800);
 const movementCamera=new THREE.PerspectiveCamera();
 const player=new PlayerController(scene,world.bounds,world.colliders,{
   getGroundY:world.getGroundY,
@@ -64,7 +76,7 @@ scene.add(avatarShadow);
 let yaw=.12,elevation=.28,distance=9.4,aerial=false;
 let guide=-1, activeStop=null;
 let currentTour=tours.entry;
-let cameraReady=false,aerialScale=1,aerialHeading=0;
+let cameraReady=false,aerialScale=1,aerialHeading=initialHeading;
 const cameraTarget=new THREE.Vector3();
 const desiredCamera=new THREE.Vector3();
 const target=new THREE.Vector3();
@@ -94,8 +106,9 @@ function stopTour(message=''){
 }
 function setAerial(enabled){
   aerial=enabled;
-  if(enabled){resetJoystick();aerialScale=1;aerialHeading=0;}
+  if(enabled){resetJoystick();aerialScale=1;aerialHeading=initialHeading;}
   viewport.classList.toggle('is-aerial',enabled);
+  libraryLabel.hidden=!enabled;
   camera.near=enabled?22:.13;
   camera.updateProjectionMatrix();
   aerialButton.setAttribute('aria-pressed',String(enabled));
@@ -128,19 +141,32 @@ function updateTour(){
   if(remain>.72)return;
   guide++;
   if(guide===currentTour.points.length){
-    stopTour('导览结束，已到达'+routeById.get(currentTour.end).name);
+    const destination=routeById.get(currentTour.end);
+    [yaw,elevation,distance]=destination.camera;
+    stopTour('导览结束，已到达'+destination.name);
     return;
   }
   player.setMoveGoal(...currentTour.points[guide]);
 }
 function updateCamera(dt){
   const p=player.position;
-  const lensRatio=Math.tan(49*Math.PI/360)/Math.tan(camera.fov*Math.PI/360);
-  const orbitDistance=aerial?Math.max(440,420/camera.aspect)*aerialScale*lensRatio:distance;
-  const pitch=aerial?1.33:elevation;
+  const pitch=aerial?.81:elevation;
+  let orbitDistance=distance;
+  if(aerial){
+    // Include perspective depth so the courts nearest the gate also fit on phones.
+    const tangent=Math.tan(camera.fov*Math.PI/360);
+    const extent=mapOutline.map(([x,z])=>{
+      const dx=x-aerialFocus[0], dz=z-aerialFocus[1];
+      const side=dx*Math.cos(aerialHeading)-dz*Math.sin(aerialHeading);
+      const depth=dx*Math.sin(aerialHeading)+dz*Math.cos(aerialHeading);
+      const halfHeight=Math.max(Math.abs(side)/camera.aspect,Math.abs(depth*Math.sin(pitch)));
+      return depth*Math.cos(pitch)+(halfHeight+(depth<0?25:12))/tangent;
+    });
+    orbitDistance=Math.max(...extent)*aerialScale;
+  }
   const horizontal=orbitDistance*Math.cos(pitch);
   const heading=aerial?aerialHeading:yaw;
-  if(aerial)target.set(-27,0,-94);
+  if(aerial)target.set(aerialFocus[0],0,aerialFocus[1]);
   else target.set(p.x,p.y+1.65,p.z-.9);
   desiredCamera.set(target.x+Math.sin(heading)*horizontal,target.y+Math.sin(pitch)*orbitDistance,
     target.z+Math.cos(heading)*horizontal);
@@ -162,6 +188,13 @@ function updateCamera(dt){
   camera.position.lerp(desiredCamera,smoothing);
   cameraTarget.lerp(target,smoothing);
   camera.lookAt(cameraTarget);
+  if(aerial){
+    camera.updateMatrixWorld();
+    labelPoint.copy(libraryAnchor).project(camera);
+    libraryLabel.hidden=labelPoint.z>1 || Math.abs(labelPoint.x)>.91 || Math.abs(labelPoint.y)>.86;
+    libraryLabel.style.left=(50+50*labelPoint.x)+'%';
+    libraryLabel.style.top=(50-50*labelPoint.y)+'%';
+  }
   movementCamera.position.set(Math.sin(yaw)*8,2,Math.cos(yaw)*8);
   movementCamera.lookAt(0,1,0);
   movementCamera.updateMatrixWorld();
@@ -170,8 +203,11 @@ function updateCamera(dt){
 }
 function drawMiniMap(){
   const w=map.width,h=map.height;
-  const scale=Math.min((w-15)/350,(h-18)/365);
-  const point=(x,z)=>[w*.5+(x+28)*scale,h*.5+(z+94)*scale];
+  const scale=Math.min((w-12)/300,(h-12)/388);
+  const point=(x,z)=>{
+    const [u,v]=toOverview(x,z);
+    return [w*.5+u*scale,h*.5+v*scale];
+  };
   mapCtx.clearRect(0,0,w,h);
   mapCtx.fillStyle='#eee9da';mapCtx.fillRect(0,0,w,h);
   function parcel(ring,color){
@@ -181,8 +217,13 @@ function drawMiniMap(){
     mapCtx.fillStyle=color;mapCtx.fill();
   }
   parcel(mapOutline,'#dce3c6');
-  mapPitches.forEach(p=>parcel(p,'#91ad7e'));
-  mapBuildings.forEach((p,i)=>parcel(p,i===4||i===14?'#b96c5d':'#ad9a85'));
+  for(const path of mapPaths){
+    mapCtx.beginPath();
+    path.forEach(([x,z],i)=>i?mapCtx.lineTo(...point(x,z)):mapCtx.moveTo(...point(x,z)));
+    mapCtx.strokeStyle='#fdfaf0';mapCtx.lineWidth=1.7;mapCtx.stroke();
+  }
+  mapPitches.forEach((p,i)=>parcel(p,i===0?'#75a870':'#619ca3'));
+  mapBuildings.forEach((p,i)=>parcel(p,['hall','center','library'].includes(blocks[i].id)?'#b96c5d':'#ad9a85'));
   const tour=tours[tourSelect.value];
   const start=routeById.get(tour.start);
   mapCtx.beginPath();
@@ -249,6 +290,7 @@ const resetLook=bindViewGestures(renderer.domElement,{
 window.addEventListener('blur',clearKeys);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearKeys();});
 touchMedia.addEventListener('change',()=>{clearKeys();resize();});
+libraryLabel.addEventListener('click',()=>jumpTo('library'));
 waypointButtons.forEach(button=>button.addEventListener('click',()=>jumpTo(button.dataset.stop)));
 tourSelect.addEventListener('change',()=>stopTour('已选路线，可点击自动步行。'));
 tourButton.addEventListener('click',toggleTour);

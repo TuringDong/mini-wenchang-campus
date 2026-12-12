@@ -1,6 +1,6 @@
 import { bounds, mapOutline } from './plan.js';
 
-function inside(ring,x,z) {
+export function inside(ring,x,z) {
   let hit=false;
   for(let i=0,j=ring.length-1;i<ring.length;j=i++){
     const [ax,az]=ring[i],[bx,bz]=ring[j];

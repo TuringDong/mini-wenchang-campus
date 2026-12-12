@@ -1,5 +1,6 @@
 import * as THREE from '../../../../vendor/three/build/three.module.js';
 import source from './scene-data.js';
+import { blocks } from './layout.js';
 import { rectangle, tau, terrainElevation, toLocal } from './plan.js';
 import { buildHallEntrance } from './hall.js';
 import { buildCenterEntrance } from './activity-center.js';
@@ -82,9 +83,15 @@ export function createBuildingTools({ root, fill, footprints }) {
         }
         continue;
       }
+      if(model.id==='library' && i===4){
+        const sign=point(.5,.22,.095);
+        const yaw=Math.atan2((b[1]-a[1])*winding,-(b[0]-a[0])*winding);
+        panel(.37,.15,.63,.29,'#824537',.059);
+        namePlate('图书馆',...sign,11,3.85,'#fff3db',false,yaw);
+      }
       const detail=material.style==='school'||material.style==='plain'||material.style==='glass'||material.style==='center';
       if(!detail)continue;
-      panel(0,0,1,.10,tint(material.wall,.74));
+      panel(0,0,1,.10,tint(material.wall,.74),.009);
       panel(0,.94,1,1,material.trim);
       if(model.part==='center'&&i===model.primary){
         const nx=(b[1]-a[1])*winding/length,nz=-(b[0]-a[0])*winding/length;
@@ -151,7 +158,9 @@ export function createBuildingTools({ root, fill, footprints }) {
 }
 
 export function buildBuildings({ walls, footprints }) {
-  for(const object of source.objects){
+  const replacements = new Map(blocks.map(block => [block.original, block]));
+  for(const original of source.objects){
+    const object = replacements.get(original) ?? original;
     if(object.type!=='solid')continue;
     const [ex,ey]=object.ring[0];
     const nearPreviousGate=ex>126&&ex<165&&ey>-44&&ey<0;

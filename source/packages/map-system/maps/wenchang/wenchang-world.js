@@ -28,7 +28,7 @@ export function buildWenchangWorld() {
   buildMuseumEntrance(root, high, footprints);
   buildStatue({ walls: tools.walls, footprints, fill });
   buildField({ root, fill });
-  buildTrees({ root, floor });
+  buildTrees({ root, floor, footprints });
   flush();
 
   const teleports = Object.fromEntries(route.map(p => [p.id, { ...p, yaw: Math.PI, camOff: [7,8,16] }]));
