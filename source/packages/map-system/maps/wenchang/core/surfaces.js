@@ -1,4 +1,4 @@
-import * as THREE from '../../../../vendor/three/build/three.module.js';
+import * as THREE from '../../../../../vendor/three/build/three.module.js';
 import { terrainElevation } from './plan.js';
 
 // Batch faces by material across all landmarks, scoped to this world instance.

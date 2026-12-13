@@ -1,6 +1,8 @@
-import * as THREE from '../../../../vendor/three/build/three.module.js';
-import source from './scene-data.js';
-import { bounds, circle, high, mapOutline, rectangle, tau, terrainElevation, toLocal, zShift } from './plan.js';
+import * as THREE from '../../../../../vendor/three/build/three.module.js';
+import source from '../core/scene-data.js';
+import { paths, roads, trackPoint } from '../core/layout.js';
+import { addCourts } from './sports-courts.js';
+import { bounds, plazaCenter, plazaRadius, circle, high, mapOutline, rectangle, terrainElevation, toLocal } from '../core/plan.js';
 
 const blend = THREE.MathUtils.lerp;
 function addPavingSurface(root, layers, elevation) {
@@ -10,10 +12,10 @@ function addPavingSurface(root, layers, elevation) {
   // sections share texture coordinates, and no paving triangles overlap.
   const tiles = [
     [-68,48,-112,85,8],
-    [-284,-68,-362,134,3],
-    [48,250,-362,134,3],
-    [-68,48,-362,-112,3],
-    [-68,48,85,134,3],
+    [-245,-68,-362,170,5],
+    [48,284,-362,170,5],
+    [-68,48,-362,-112,5],
+    [-68,48,85,170,5],
   ];
   for (const [minX,maxX,minZ,maxZ,pixelsPerMeter] of tiles) {
     const width=maxX-minX, length=maxZ-minZ;
@@ -23,6 +25,8 @@ function addPavingSurface(root, layers, elevation) {
     const ctx=canvas.getContext('2d');
     ctx.setTransform(pixelsPerMeter,0,0,pixelsPerMeter,-minX*pixelsPerMeter,-minZ*pixelsPerMeter);
     for (const {path,color,width:stroke} of layers) {
+      ctx.lineJoin='round';
+      ctx.lineCap='round';
       ctx.beginPath();
       ctx.moveTo(...path[0]);
       for (const [x,z] of path.slice(1)) ctx.lineTo(x,z);
@@ -35,6 +39,10 @@ function addPavingSurface(root, layers, elevation) {
         ctx.fill();
       }
     }
+    ctx.globalCompositeOperation='destination-out';
+    ctx.beginPath();
+    ctx.arc(...plazaCenter,plazaRadius,0,2*Math.PI);
+    ctx.fill();
     const map=new THREE.CanvasTexture(canvas);
     map.colorSpace=THREE.SRGBColorSpace;
     map.minFilter=THREE.LinearMipmapLinearFilter;
@@ -65,7 +73,7 @@ function addPavingSurface(root, layers, elevation) {
 }
 
 export function buildPaving({ root, floor, box, walls }) {
-  floor(rectangle(0,15,560,560),'#859477',-.19,()=>0);
+  floor(rectangle(0,0,3600,3600),'#a5b096',-.19,()=>0);
   // Clip the projected campus outline at the breaks in grade.
   function clipAt(poly,z,above) {
     const clipped=[];
@@ -80,21 +88,47 @@ export function buildPaving({ root, floor, box, walls }) {
   const terraces=[[bounds.minZ,37],[37,47],[47,bounds.maxZ]];
   for(const [lo,hi] of terraces){
     const stripPoly=clipAt(clipAt(mapOutline,lo,true),hi,false);
-    floor(stripPoly,'#899a69',-.10);
+    if(hi!==37)floor(stripPoly,'#899a69',-.10);
+    else {
+      const outer=stripPoly.map(p=>new THREE.Vector2(...p));
+      const hole=circle(...plazaCenter,plazaRadius,128).map(p=>new THREE.Vector2(...p));
+      const vertices=[...stripPoly,...hole.map(p=>p.toArray())];
+      for(const triangle of THREE.ShapeUtils.triangulateShape(outer,[hole])){
+        floor(triangle.map(i=>vertices[i]),'#899a69',-.10);
+      }
+    }
   }
   const pavingLayers = [];
-  for(const item of source.ground) {
-    const path=item.ring.map(toLocal);
-    if(item.fill&&!['#849661','#ccc4b4','#bfb9a2'].includes(item.fill)){
-      pavingLayers.push({path, color:item.fill, order:.015+item.z*.12});
-    }
-    if(!item.fill&&item.stroke)for(let i=1;i<path.length;i++){
-      const a=path[i-1],b=path[i];
-      if(Math.max(a[0],b[0])>-12&&Math.min(a[0],b[0])<12&&Math.max(a[1],b[1])>36&&Math.min(a[1],b[1])<49)continue;
-      pavingLayers.push({path:[a,b], color:item.stroke, width:Math.max(.055,item.width),
-        order:.031+item.z*.12-item.width*.0001});
-    }
+  function lane(pts,width,color,order) {
+    pavingLayers.push({path:pts.map(toLocal),width,color,order});
   }
+  for(const {pts,width} of roads) {
+    lane(pts,width+3,'#bdbdb3',.01);
+    lane(pts,width,'#797d7b',.02);
+    lane(pts,.32,'#dbdbc9',.03);
+  }
+  for(const path of paths) {
+    lane(path,6.2,'#bfbeb1',.034);
+    lane(path,4.9,'#858a89',.039);
+  }
+  // Preserve the surveyed running lanes and football markings.
+  // The original export interleaved these with obsolete roads and court pads.
+  const track=source.ground.slice(77,86);
+  const football=source.ground.slice(86,97);
+  for(const item of [...track,...football]){
+    const path=item.ring.map(p=>toLocal(trackPoint(p)));
+    pavingLayers.push({path, color:item.fill || item.stroke,
+      width:item.fill ? undefined : item.width, order:.043+item.z*.18});
+  }
+  for(const [u,v,r] of [[51,94,8.4],[-34,84,15]]){
+    pavingLayers.push({path:circle(...toLocal([u,v]),r),color:'#b5ad98',order:.032});
+  }
+  lane([[-128,-14],[-128,-5],[-133,-5]],1.64,'#c4b7a5',.05);
+  pavingLayers.push({path:[[-124,131],[-105,131],[-105,138],[-124,138]].map(toLocal),color:'#ccbea4',order:.06});
+  addCourts(pavingLayers);
+  // Paths and the library's forecourt meet the lane between the two buildings.
+  pavingLayers.push({path:[[-134,99],[-133,112],[-118,112],[-118,99]].map(toLocal),
+    color:'#cec5b0',order:.035});
   const paved='#d1c6b2',pavingEdge='#aea18e',grout='#b9aa96';
   const mark = (x1,z1,x2,z2,width,order,color=grout) =>
     pavingLayers.push({path:[[x1,z1],[x2,z2]], color, width, order});
@@ -102,23 +136,18 @@ export function buildPaving({ root, floor, box, walls }) {
     {path:rectangle(0,65,34,36),color:paved,order:.055},
     {path:rectangle(0,9,23,56),color:paved,order:.084},
     {path:rectangle(0,-22,35,12),color:'#d9cfbd',order:.094},
-    {path:rectangle(100,30,22,13,-.30),color:'#bcb4a5',order:.082},
+    {path:rectangle(-100,30,22,13,.30),color:'#bcb4a5',order:.082},
   );
   for(let z=49;z<82;z+=2.2)mark(-16.2,z,16.2,z,.047,.063);
   for(let x=-16;x<=16;x+=2.2)mark(x,48,x,83,.048,.064);
   for(let x=-10;x<=10;x+=2.2)mark(x,-18,x,37,.045,.092);
   for(let z=-17;z<37;z+=2.1)mark(-11.2,z,11.2,z,.045,.093);
   for(let i=0;i<6;i++){
-    mark(89.4+i*.60,32.2+i*1.04,109.9+i*.60,26.1+i*1.04,.054,.093,'#a69d8e');
+    mark(-89.4-i*.60,32.2+i*1.04,-109.9-i*.60,26.1+i*1.04,.054,.093,'#a69d8e');
   }
-  const statueZ=zShift;
-  pavingLayers.push({path:circle(0,statueZ,3.65),color:'#b4a38d',order:.115});
-  for(let i=0;i<8;i++){
-    const angle=i*tau/8;
-    const path=[[1.9,0],[3.48,0],[2.14,.078]]
-      .map(([r,a])=>[r*Math.sin(angle+a),statueZ+r*Math.cos(angle+a)]);
-    pavingLayers.push({path,color:'#6c675d',order:.13});
-  }
+  // Crossing and stone approach on the central axis.
+  pavingLayers.push({path:rectangle(0,6,23,6),color:'#888884',order:.10});
+  for(let i=-3;i<=3;i++)mark(i*1.56,3.65,i*1.56,8.35,.75,.11,'#f3ecd8');
   addPavingSurface(root, pavingLayers, terrainElevation);
   const steps=12;
   for(let i=0;i<steps;i++){

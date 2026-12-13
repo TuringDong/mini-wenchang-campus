@@ -1,6 +1,6 @@
 # 迷你文昌校园
 
-曲靖一中文昌校区的 Three.js 步行导览。可以自由走动、切换鸟瞰，也可以从 7 个地标和 4 条路线开始参观。
+曲靖一中文昌校区的 Three.js 步行导览。可以自由走动、切换鸟瞰，也可以从 14 个地标和 6 条路线开始参观。
 
 **开发改 [source/](source/)，直接试玩打开根目录的 [index.html](index.html)。** 根目录的试玩页和 [source.zip](source.zip) 对应上一次静态发布，可能落后于开发分支。已有本地解压目录的同学请先看[首次同步说明](COLLABORATION.md)。
 
@@ -27,6 +27,6 @@ npm run dev
 | `npm run check` | 运行文昌静态检查、源码卫生检查、地图与服饰配置检查、回归测试及单页构建 |
 | `npm run release` | 从已提交的源码生成 `dist/release/` 静态发布包，包含试玩页、对应源码、许可及 `.nojekyll` |
 
-命令均不推送、不部署。日常 PR 只提交源码、测试和必要文档。分工、分支、合并及发布步骤见[双人协作指南](COLLABORATION.md)。地图入口与手机试玩见 [WENCHANG.md](source/WENCHANG.md)。
+命令均不推送、不部署。日常 PR 只提交源码、测试和必要文档。分工、分支、合并及发布步骤见[三人协作指南](COLLABORATION.md)。地图入口与手机试玩见 [WENCHANG.md](source/WENCHANG.md)。
 
 基于 [Campus Open Suite](https://github.com/chuqidai-dev/campus-open-suite) 和 [OpenStreetMap](https://www.openstreetmap.org/copyright) 数据。保留上游署名、源码和[非商业共享许可](LICENSE.md)。

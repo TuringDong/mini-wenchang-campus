@@ -1,9 +1,19 @@
 import * as THREE from '../../../../vendor/three/build/three.module.js';
+import { toLocal, aerialHeading as initialHeading } from './core/plan.js';
+import { createCameraUpdater } from './gameplay/camera.js';
+import { createTour, nearestStop } from './gameplay/navigation.js';
+import { drawMiniMap } from './ui/minimap.js';
+import { createLabels } from './ui/hud.js';
 import { PlayerController } from '../../../avatar-studio/src/character.js';
-import { buildWenchangWorld, mapBuildings, mapOutline, mapPitches, route, tours } from './wenchang-world.js';
-import { bindJoystick, bindViewGestures } from './touch-controls.js';
+import { buildWenchangWorld, route } from './wenchang-world.js';
+import { bindJoystick, bindViewGestures } from './gameplay/touch-controls.js';
+import { wearWenchangUniform } from './gameplay/uniform.js';
+import { createVisit, rooms, finishControls } from './interiors/index.js';
 
+let aerialFocus=toLocal([69,4]),southAerial=false;
+const southView=document.querySelector('#south-view');
 const viewport=document.querySelector('.viewport');
+const labels=createLabels(viewport,jumpTo);
 const status=document.querySelector('#game-status');
 const stageName=document.querySelector('#stage-name');
 const stageText=document.querySelector('#stage-text');
@@ -13,7 +23,6 @@ const aerialButton=document.querySelector('#aerial-button');
 const map=document.querySelector('#minimap');
 const mapCtx=map.getContext('2d');
 const waypointButtons=[...document.querySelectorAll('[data-stop]')];
-const routeById=new Map(route.map(stop=>[stop.id,stop]));
 const keys=new Set();
 const touchMedia=matchMedia('(any-pointer: coarse)');
 const forceTouch=new URLSearchParams(location.search).get('touch')==='1';
@@ -50,151 +59,133 @@ renderer.domElement.addEventListener('webglcontextlost',event=>{
 viewport.prepend(renderer.domElement);
 viewport.querySelector('.loading').remove();
 
-const camera=new THREE.PerspectiveCamera(49,1,.13,900);
+const camera=new THREE.PerspectiveCamera(49,1,.13,1800);
 const movementCamera=new THREE.PerspectiveCamera();
 const player=new PlayerController(scene,world.bounds,world.colliders,{
   getGroundY:world.getGroundY,
   isBlocked:world.isBlocked
 });
+wearWenchangUniform(player, document.querySelector('#school-badge'));
 player.teleport(world.defaultSpawn.x,world.defaultSpawn.z,Math.PI);
 const avatarShadow=new THREE.Mesh(new THREE.CircleGeometry(.67,28),
   new THREE.MeshBasicMaterial({color:'#293629',transparent:true,opacity:.24,depthWrite:false}));
 avatarShadow.rotation.x=-Math.PI/2;
 scene.add(avatarShadow);
 let yaw=.12,elevation=.28,distance=9.4,aerial=false;
-let guide=-1, activeStop=null;
-let currentTour=tours.entry;
-let cameraReady=false,aerialScale=1,aerialHeading=0;
-const cameraTarget=new THREE.Vector3();
-const desiredCamera=new THREE.Vector3();
-const target=new THREE.Vector3();
-const origin=new THREE.Vector3();
-const ray=new THREE.Vector3();
-const clamp=THREE.MathUtils.clamp;
-
-function nearestStop(){
-  const {x,z}=player.position;
-  return route.reduce((best,stop)=>Math.hypot(x-stop.x,z-stop.z)<Math.hypot(x-best.x,z-best.z)?stop:best);
+let activeStop=null;
+let reset=true,aerialScale=1,aerialHeading=initialHeading;
+const moveCamera=createCameraUpdater({camera,movementCamera,scene,world,player,avatarShadow});
+function updateCamera(dt){
+  moveCamera(dt,{yaw,elevation,distance,aerial,southAerial,aerialFocus,aerialHeading,aerialScale,reset});
+  reset=false;
+  if(aerial){
+    camera.updateMatrixWorld();
+    labels.project(camera);
+  }
 }
+function faceStop(stop){
+  [yaw,elevation,distance]=stop.camera;
+}
+const { stopTour, toggleTour, updateTour, isGuiding }=createTour({
+  player, tourButton, tourSelect, status, jumpTo, faceStop
+});
+const clamp=THREE.MathUtils.clamp;
+const roomButtons=[...document.querySelectorAll('[data-room]')];
+const enterRoom=document.querySelector('#enter-room');
+const leaveRoom=document.querySelector('#leave-room');
+const roomPanel=document.querySelector('.room-panel');
+const mapLabel=document.querySelector('.map-card span');
+const angles=document.querySelector('.angles');
+const finishes=finishControls(document.querySelector('#tune-toggle'),document.querySelector('#finishes'));
+let visit=null, joystick=[0,0,0,false];
+
+function openRoom(entry){
+  stopTour();
+  clearKeys();
+  setAerial(false);
+  visit?.room.dispose();
+  visit=createVisit(entry.create());
+  renderer.shadowMap.enabled=true;
+  visit.room.prepare(renderer,touchMode());
+  finishes.bind(entry.id,visit.room.scene);
+  viewport.classList.add('indoor');
+  enterRoom.hidden=true;
+  leaveRoom.hidden=roomPanel.hidden=false;
+  mapLabel.textContent='位置示意';
+  map.setAttribute('aria-label','室内位置与朝向');
+  stageName.textContent=entry.name;
+  document.querySelector('#room-info').textContent=entry.info;
+  document.querySelector('#room-source').href=entry.source;
+  angles.replaceChildren(...visit.room.views.map(({name},i)=>{
+    const button=document.createElement('button');
+    button.className='btn';
+    button.textContent=name;
+    button.onclick=()=>{clearKeys();visit.view(i);};
+    return button;
+  }));
+  roomButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.room===entry.id)));
+  waypointButtons.forEach(b=>b.setAttribute('aria-current','false'));
+  status.textContent='可自由走动、拖动转向或切换观察位置。按 Esc 返回校园。';
+}
+function exitRoom(){
+  if(!visit)return;
+  clearKeys();
+  visit.room.dispose();
+  visit=null;
+  renderer.shadowMap.enabled=false;
+  finishes.unbind();
+  roomPanel.hidden=leaveRoom.hidden=true;
+  viewport.classList.remove('indoor');
+  mapLabel.textContent='校园路线';
+  map.setAttribute('aria-label','校园位置和所选路线略图');
+  roomButtons.forEach(b=>b.setAttribute('aria-pressed','false'));
+  activeStop=null;
+  updateStop();
+  status.textContent='已返回校园';
+}
+leaveRoom.onclick=exitRoom;
+for(const entry of rooms){
+  roomButtons.find(b=>b.dataset.room===entry.id).onclick=()=>openRoom(entry);
+}
+
 function updateStop(){
-  const stop=nearestStop();
+  const stop=nearestStop(player.position);
+  const entry=rooms.find(item=>item.stop===stop.id);
+  enterRoom.hidden=aerial||!entry||Math.hypot(player.position.x-stop.x,player.position.z-stop.z)>13;
   if(stop===activeStop)return;
   activeStop=stop;
+  if(entry){
+    enterRoom.textContent=entry.stop==='heritage'?'入馆参观':roomButtons.find(b=>b.dataset.room===entry.id).textContent;
+    enterRoom.onclick=()=>openRoom(entry);
+  }
   stageName.textContent=stop.name;
   stageText.textContent=stop.description;
   viewport.classList.toggle('museum-view',stop.id==='heritage');
   waypointButtons.forEach(button=>button.setAttribute('aria-current',button.dataset.stop===stop.id?'location':'false'));
 }
-function stopTour(message=''){
-  if(guide>=0)player.clearMoveGoal();
-  guide=-1;
-  tourButton.textContent='沿路线自动走';
-  tourButton.setAttribute('aria-pressed','false');
-  if(message)status.textContent=message;
-}
-function setAerial(enabled){
+function setAerial(enabled,south=false){
+  southAerial=south;
+  aerialFocus=south?toLocal([24,38]):toLocal([69,4]);
+  southView.setAttribute('aria-pressed',String(south));
   aerial=enabled;
-  if(enabled){resetJoystick();aerialScale=1;aerialHeading=0;}
+  if(enabled){resetJoystick();aerialScale=south?.64:1;aerialHeading=south?-1.83:initialHeading;}
   viewport.classList.toggle('is-aerial',enabled);
+  labels.show(enabled);
   camera.near=enabled?22:.13;
   camera.updateProjectionMatrix();
   aerialButton.setAttribute('aria-pressed',String(enabled));
   aerialButton.textContent=enabled?'返回步行视角':'全校鸟瞰';
-  cameraReady=false;
+  reset=true;
 }
 function jumpTo(id){
+  exitRoom();
   stopTour();
-  const stop=routeById.get(id);
-  [yaw,elevation,distance]=stop.camera;
+  const stop=route.find(item=>item.id===id);
+  faceStop(stop);
   player.teleport(stop.x,stop.z,yaw+Math.PI);
   setAerial(false);
   status.textContent='已到达'+stop.name;
   updateStop();
-}
-function toggleTour(){
-  if(guide>=0){stopTour('已暂停自动导览');return;}
-  currentTour=tours[tourSelect.value];
-  jumpTo(currentTour.start);
-  guide=0;
-  tourButton.textContent='暂停导览';
-  tourButton.setAttribute('aria-pressed','true');
-  status.textContent='正在步行前往'+routeById.get(currentTour.end).name;
-  player.setMoveGoal(...currentTour.points[0]);
-}
-function updateTour(){
-  if(guide<0)return;
-  const [x,z]=currentTour.points[guide];
-  const remain=Math.hypot(x-player.position.x,z-player.position.z);
-  if(remain>.72)return;
-  guide++;
-  if(guide===currentTour.points.length){
-    stopTour('导览结束，已到达'+routeById.get(currentTour.end).name);
-    return;
-  }
-  player.setMoveGoal(...currentTour.points[guide]);
-}
-function updateCamera(dt){
-  const p=player.position;
-  const lensRatio=Math.tan(49*Math.PI/360)/Math.tan(camera.fov*Math.PI/360);
-  const orbitDistance=aerial?Math.max(440,420/camera.aspect)*aerialScale*lensRatio:distance;
-  const pitch=aerial?1.33:elevation;
-  const horizontal=orbitDistance*Math.cos(pitch);
-  const heading=aerial?aerialHeading:yaw;
-  if(aerial)target.set(-27,0,-94);
-  else target.set(p.x,p.y+1.65,p.z-.9);
-  desiredCamera.set(target.x+Math.sin(heading)*horizontal,target.y+Math.sin(pitch)*orbitDistance,
-    target.z+Math.cos(heading)*horizontal);
-  scene.fog.density=aerial?.00088:.0035;
-  // Pull the camera forward if the requested position crosses a building.
-  if(!aerial){
-    origin.copy(target);
-    ray.copy(desiredCamera).sub(origin);
-    for(let i=2;i<=18;i++){
-      const t=i/18;
-      const x=origin.x+ray.x*t,z=origin.z+ray.z*t;
-      if(world.isObstructed(x,z,.18)){
-        desiredCamera.copy(origin).addScaledVector(ray,Math.max(.14,(i-2)/18));
-        break;
-      }
-    }
-  }
-  const smoothing=cameraReady?1-Math.exp(-dt*13):1;
-  camera.position.lerp(desiredCamera,smoothing);
-  cameraTarget.lerp(target,smoothing);
-  camera.lookAt(cameraTarget);
-  movementCamera.position.set(Math.sin(yaw)*8,2,Math.cos(yaw)*8);
-  movementCamera.lookAt(0,1,0);
-  movementCamera.updateMatrixWorld();
-  cameraReady=true;
-  avatarShadow.position.set(p.x,world.getGroundY(p.x,p.z)+.123,p.z);
-}
-function drawMiniMap(){
-  const w=map.width,h=map.height;
-  const scale=Math.min((w-15)/350,(h-18)/365);
-  const point=(x,z)=>[w*.5+(x+28)*scale,h*.5+(z+94)*scale];
-  mapCtx.clearRect(0,0,w,h);
-  mapCtx.fillStyle='#eee9da';mapCtx.fillRect(0,0,w,h);
-  function parcel(ring,color){
-    mapCtx.beginPath();
-    ring.forEach(([x,z],i)=>{const p=point(x,z);if(i)mapCtx.lineTo(...p);else mapCtx.moveTo(...p);});
-    mapCtx.closePath();
-    mapCtx.fillStyle=color;mapCtx.fill();
-  }
-  parcel(mapOutline,'#dce3c6');
-  mapPitches.forEach(p=>parcel(p,'#91ad7e'));
-  mapBuildings.forEach((p,i)=>parcel(p,i===4||i===14?'#b96c5d':'#ad9a85'));
-  const tour=tours[tourSelect.value];
-  const start=routeById.get(tour.start);
-  mapCtx.beginPath();
-  [[start.x,start.z],...tour.points].forEach(([x,z],i)=>{const p=point(x,z);if(i)mapCtx.lineTo(...p);else mapCtx.moveTo(...p);});
-  mapCtx.strokeStyle='#8a5137';mapCtx.setLineDash([3,2]);mapCtx.lineWidth=1.35;mapCtx.stroke();mapCtx.setLineDash([]);
-  route.forEach(stop=>{
-    mapCtx.beginPath();mapCtx.arc(...point(stop.x,stop.z),2.1,0,Math.PI*2);
-    mapCtx.fillStyle='#89644d';mapCtx.fill();
-  });
-  const [x,y]=point(player.position.x,player.position.z);
-  mapCtx.beginPath();mapCtx.arc(x,y,4.1,0,Math.PI*2);
-  mapCtx.fillStyle='#376b63';mapCtx.fill();mapCtx.strokeStyle='#fff8e9';mapCtx.lineWidth=2;mapCtx.stroke();
 }
 function resize(){
   const width=viewport.clientWidth,height=viewport.clientHeight;
@@ -214,7 +205,7 @@ function setKey(code,value){
   if(!movement.has(code))return;
   if(value)keys.add(code);
   else keys.delete(code);
-  if(value&&guide>=0)stopTour('已切换为自由走动');
+  if(value&&isGuiding())stopTour('已切换为自由走动');
 }
 function clearKeys(){
   keys.clear();
@@ -223,7 +214,8 @@ function clearKeys(){
 }
 window.addEventListener('keydown',event=>{
   if(event.ctrlKey||event.altKey||event.metaKey)return;
-  if(event.target?.tagName==='SELECT')return;
+  if(event.code==='Escape'&&visit){exitRoom();return;}
+  if(event.target?.matches('select')||(event.target?.matches('input')&&event.code.startsWith('Arrow')))return;
   if(movement.has(event.code)){
     event.preventDefault();setKey(event.code,true);
   }
@@ -232,16 +224,20 @@ window.addEventListener('keydown',event=>{
 window.addEventListener('keyup',event=>setKey(event.code,false));
 const resetJoystick=bindJoystick(document.querySelector('#walk-stick'),document.querySelector('.stick-knob'),
   document.querySelector('#touch-run'),(x,y,magnitude,running)=>{
-    if(magnitude&&guide>=0)stopTour('已切换为自由走动');
+    joystick=[x,y,magnitude,running];
+    if(visit)return;
+    if(magnitude&&isGuiding())stopTour('已切换为自由走动');
     player.setTouchJoy(x,y,magnitude,running,magnitude>0);
   });
 const resetLook=bindViewGestures(renderer.domElement,{
   onRotate(dx,dy){
+    if(visit){visit.rotate(dx,dy);return;}
     if(aerial){aerialHeading-=dx*.0048;return;}
     yaw-=dx*.0062;
     elevation=clamp(elevation+dy*.0046,.12,.81);
   },
   onZoom(factor){
+    if(visit){visit.zoom(factor);return;}
     if(aerial)aerialScale=clamp(aerialScale*factor,.48,1.24);
     else distance=clamp(distance*factor,4.6,25);
   }
@@ -252,7 +248,8 @@ touchMedia.addEventListener('change',()=>{clearKeys();resize();});
 waypointButtons.forEach(button=>button.addEventListener('click',()=>jumpTo(button.dataset.stop)));
 tourSelect.addEventListener('change',()=>stopTour('已选路线，可点击自动步行。'));
 tourButton.addEventListener('click',toggleTour);
-aerialButton.addEventListener('click',()=>setAerial(!aerial));
+southView.addEventListener('click',()=>{exitRoom();setAerial(!southAerial,!southAerial);});
+aerialButton.addEventListener('click',()=>{exitRoom();setAerial(!aerial);});
 new ResizeObserver(resize).observe(viewport);
 resize();
 jumpTo('gate');
@@ -262,13 +259,22 @@ function animate(now){
   const dt=clamp((now-lastFrame)/1000,.001,.16);
   lastFrame=now;
   const steps=Math.ceil(dt/.028);
+  if(visit){
+    for(let i=0;i<steps;i++)visit.step(dt/steps,keys,joystick,camera.aspect);
+    if(now>=nextMap){visit.draw(mapCtx,map.width,map.height);nextMap=now+50;}
+    visit.room.update?.(now*.001);
+    renderer.render(visit.room.scene,visit.camera);
+    requestAnimationFrame(animate);
+    return;
+  }
   for(let i=0;i<steps;i++){
     updateTour();
     player.update(dt/steps,keys,movementCamera);
   }
+  world.update(dt,now*.001,player.position);
   updateCamera(dt);
   updateStop();
-  if(now>=nextMap){drawMiniMap();nextMap=now+50;}
+  if(now>=nextMap){drawMiniMap(mapCtx,player.position,tourSelect.value);nextMap=now+50;}
   renderer.render(scene,camera);
   requestAnimationFrame(animate);
 }

@@ -1,6 +1,7 @@
-import * as THREE from '../../../../vendor/three/build/three.module.js';
-import source from './scene-data.js';
-import { rectangle, tau, terrainElevation, toLocal } from './plan.js';
+import * as THREE from '../../../../../vendor/three/build/three.module.js';
+import source from '../core/scene-data.js';
+import { blocks } from '../core/layout.js';
+import { rectangle, tau, terrainElevation, toLocal } from '../core/plan.js';
 import { buildHallEntrance } from './hall.js';
 import { buildCenterEntrance } from './activity-center.js';
 
@@ -67,11 +68,21 @@ export function createBuildingTools({ root, fill, footprints }) {
         return [x+dz*e*winding/length,blend(bottom,top,f),z-dx*e*winding/length];
       };
       const panel=(s,t,u,v,c,e=.016)=>fill([point(s,t,e),point(u,t,e),point(u,v,e),point(s,v,e)],c);
-      if(length<.07)continue;
+      if(length<.0001)continue;
       panel(0,0,1,1,material.wall,0);
       if(length<1.9||rise<2.6)continue;
       if(material.style==='heritage'){
         panel(0,.75,1,.91,'#465f53');
+        if(model.id==='courtyard'){
+          for(const start of [.045,.755]){
+            panel(start,.26,start+.2,.69,'#432e29',.034);
+            for(let j=1;j<6;j++){
+              const x=start+j/30;
+              panel(x-.003,.26,x+.003,.69,'#b9643c',.048);
+            }
+            for(const y of [.38,.51,.63])panel(start,y,start+.2,y+.016,'#bc7147',.05);
+          }
+        }
         panel(0,.08,1,.17,'#b9ae96');
         panel(.28,.16,.72,.75,'#733d31');
         panel(.485,.16,.515,.75,'#4a312b',.026);
@@ -82,9 +93,15 @@ export function createBuildingTools({ root, fill, footprints }) {
         }
         continue;
       }
+      if(model.id==='library' && i===4){
+        const sign=point(.5,.22,.095);
+        const yaw=Math.atan2((b[1]-a[1])*winding,-(b[0]-a[0])*winding);
+        panel(.37,.15,.63,.29,'#824537',.059);
+        namePlate('图书馆',...sign,11,3.85,'#fff3db',false,yaw);
+      }
       const detail=material.style==='school'||material.style==='plain'||material.style==='glass'||material.style==='center';
       if(!detail)continue;
-      panel(0,0,1,.10,tint(material.wall,.74));
+      panel(0,0,1,.10,tint(material.wall,.74),.009);
       panel(0,.94,1,1,material.trim);
       if(model.part==='center'&&i===model.primary){
         const nx=(b[1]-a[1])*winding/length,nz=-(b[0]-a[0])*winding/length;
@@ -92,7 +109,7 @@ export function createBuildingTools({ root, fill, footprints }) {
         buildCenterEntrance({ panel, point, fill, namePlate, length, yaw });
         continue;
       }
-      const bays=clamp(Math.round(length/3.9),1,19),storeys=Math.round(rise/3.65);
+      const bays=clamp(Math.round(length/3.9),1,19),storeys=model.id==='center'?2:Math.round(rise/3.65);
       for(let level=0;level<storeys;level++){
         const low=(level+.24)/storeys, hi=(level+.81)/storeys;
         if(material.style==='school')panel(0,(level+.85)/storeys,1,(level+.96)/storeys,material.trim);
@@ -151,14 +168,17 @@ export function createBuildingTools({ root, fill, footprints }) {
 }
 
 export function buildBuildings({ walls, footprints }) {
-  for(const object of source.objects){
+  const replacements = new Map(blocks.filter(b=>b.original).map(block => [block.original, block]));
+  for(const original of [...source.objects,...blocks.filter(b=>!b.original)]){
+    if(original===source.objects[16])continue; // replaced by the elevated corridor
+    const object = replacements.get(original) ?? original;
     if(object.type!=='solid')continue;
     const [ex,ey]=object.ring[0];
     const nearPreviousGate=ex>126&&ex<165&&ey>-44&&ey<0;
     const oldStair=object.height<1.8&&ex>99&&ey<23;
     const oldStatue=Math.abs(ex-67)<2.05&&Math.abs(ey-15)<2.05;
     const [mx,my]=object.ring.reduce(([x,y],p)=>[x+p[0]/object.ring.length,y+p[1]/object.ring.length],[0,0]);
-    const oldMuseum=Math.abs(mx+65)<14&&my>94&&my<125&&
+    const oldMuseum=Math.abs(mx+65)<14&&my>84&&my<101.2&&
       (object.roofType==='tile'||(object.ring.length===12&&object.height===1.2));
     if(nearPreviousGate||oldStair||oldStatue||oldMuseum)continue;
     const ring=object.ring.map(toLocal);

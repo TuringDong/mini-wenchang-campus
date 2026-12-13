@@ -1,19 +1,15 @@
 import * as THREE from '../../../../vendor/three/build/three.module.js';
-import { bounds, groundHeight, high } from './plan.js';
-import { defaultSpawn, route } from './routes.js';
-import { createCollision } from './collision.js';
-import { createSurfaces } from './surfaces.js';
-import { createBuildingTools, buildBuildings } from './buildings.js';
-import { buildPaving } from './paving.js';
-import { buildGate } from './gate.js';
-import { buildMuseumEntrance } from './museum-entrance.js';
-import { buildStatue } from './statue.js';
-import { buildField } from './field.js';
-import { buildTrees } from './trees.js';
+import { bounds, groundHeight } from './core/plan.js';
+import { defaultSpawn, route } from './gameplay/routes.js';
+import { createCollision } from './core/collision.js';
+import { createSurfaces } from './core/surfaces.js';
+import { createBuildingTools, buildArchitecture, buildLandmarks } from './buildings/index.js';
+import { buildTerrain, buildField } from './terrain/index.js';
+import { buildEnvironment, buildWildlife } from './environment/index.js';
 
 // Preserve the public map API used by walk.js and the campus loader.
-export { bounds, groundHeight, mapBuildings, mapOutline, mapPitches, toLocal } from './plan.js';
-export { guidePoints, route, tours } from './routes.js';
+export { bounds, groundHeight, mapBuildings, mapOutline, mapPitches, toLocal } from './core/plan.js';
+export { guidePoints, route, tours } from './gameplay/routes.js';
 
 export function buildWenchangWorld() {
   const root = new THREE.Group();
@@ -22,18 +18,18 @@ export function buildWenchangWorld() {
   const { fill, floor, flush } = createSurfaces(root);
   const tools = createBuildingTools({ root, fill, footprints });
 
-  buildPaving({ root, floor, box: tools.box, walls: tools.walls });
-  buildGate(tools);
-  buildBuildings({ walls: tools.walls, footprints });
-  buildMuseumEntrance(root, high, footprints);
-  buildStatue({ walls: tools.walls, footprints, fill });
+  // Surface batches must be flushed after the gardens and before wildlife.
+  buildTerrain({ root, floor, box: tools.box, walls: tools.walls });
+  buildArchitecture({ root, tools, footprints, fill });
   buildField({ root, fill });
-  buildTrees({ root, floor });
+  buildLandmarks({ ...tools, footprints, fill });
+  const perches = buildEnvironment({ ...tools, root, footprints, fill });
   flush();
+  const update = buildWildlife(root, perches);
 
   const teleports = Object.fromEntries(route.map(p => [p.id, { ...p, yaw: Math.PI, camOff: [7,8,16] }]));
   return {
     root, bounds, defaultSpawn, teleports, getGroundY: groundHeight,
-    ...createCollision(footprints), update() {}
+    ...createCollision(footprints), update
   };
 }
