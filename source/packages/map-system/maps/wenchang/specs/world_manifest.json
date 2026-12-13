@@ -3,7 +3,7 @@
   "workflowVersion": "v3.4",
   "mapId": "wenchang",
   "mapName": "曲靖一中 · 文昌校区",
-  "updatedAt": "2026-12-12T15:09:00.317Z",
+  "updatedAt": "2026-12-13T07:41:12.980Z",
   "grid": {
     "minX": -200,
     "maxX": 300,
@@ -70,18 +70,18 @@
     },
     {
       "id": "blue-hall",
-      "name": "蓝顶场馆",
+      "name": "食堂",
       "kind": "building",
       "subtype": "building",
       "tier": "L1",
       "priority": "P0",
       "bbox": {
-        "minX": 63.375038816477726,
-        "maxX": 115.15848915028502,
+        "minX": 61.58293382142667,
+        "maxX": 119.63875163791265,
         "minZ": -84.98758735706832,
-        "maxZ": -15.751504030499497
+        "maxZ": -13.531763495671896
       },
-      "heightM": 11,
+      "heightM": 15,
       "ownerFile": null,
       "blueprintFile": null,
       "locked": false,

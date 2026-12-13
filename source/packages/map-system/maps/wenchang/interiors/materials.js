@@ -16,6 +16,7 @@ const finishes = {
   lacquer:    {roughness:.28, pattern:'lacquer', bump:.0007, bevel:.004},
   vermilion:  {roughness:.79, pattern:'plaster', bump:.002},
   enamel:     {roughness:.46, metalness:.25, bevel:.003},
+  mirror:     {roughness:.075,metalness:.96,bevel:.003},
   steel:      {roughness:.38, metalness:.78, pattern:'brushed', bump:.0004, bevel:.003},
   brass:      {roughness:.32, metalness:.81, pattern:'brushed', bump:.0004, bevel:.003},
   slate:      {roughness:.84, pattern:'plaster', bump:.0026},

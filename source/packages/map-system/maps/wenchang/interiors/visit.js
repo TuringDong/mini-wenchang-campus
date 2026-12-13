@@ -2,11 +2,22 @@ import * as THREE from '../../../../../vendor/three/build/three.module.js';
 import { lectureRoom } from './lecture.js';
 import { museumRoom } from './museum.js';
 
+import { classroom, activityRoom } from './campus-rooms.js';
+import {diningRoom} from './dining.js';
+
 const museumSource='https://www.qj.gov.cn/html/2020/csmp_0417/83745.html';
 export const rooms=[
   {id:'lecture',name:'紫光楼一楼 · 北侧阶梯教室',create:lectureRoom,stop:'hall',
     info:'座位排数与尺寸按照片估计。',
     source:'https://www.nudt.edu.cn/bkzs/rddt/zsdt/ed09108da269495ab495ffe9aff826ac.htm'},
+  {id:'rixin',name:'日新楼 · 普通教室',create:()=>classroom(true),stop:'rixin',
+    info:'参考两张日新楼照片，桌椅组合与排数为示意。',source:'https://www.douyin.com/note/7657105723579413467'},
+  {id:'ziguang',name:'紫光楼 · 普通教室',create:()=>classroom(false),stop:'hall',
+    info:'参考视频 00:45 的高窗、吊灯和墙裙。',source:'https://www.douyin.com/video/7700436480431010212'},
+  {id:'dryer',name:'宿舍 · 活动室',create:activityRoom,stop:'dorm',
+    info:'每层一间，按现状设置双镜和吹风机。视频 00:30 为早期布置。',source:'https://www.douyin.com/video/7679732363945670501'},
+  {id:'dining',name:'食堂 · 一层',create:diningRoom,stop:'canteen',
+    info:'木椅参考视频 01:40。一层分区为示意，沿主通道取餐，出口旁回收餐具。',source:'https://www.douyin.com/video/7700436480431010212'},
   {id:'cuan',name:'爨宝子碑展室',create:()=>museumRoom(false),stop:'heritage',
     info:'碑高 1.83 米。展室比例、彩绘和碑文为简化表现。',source:museumSource},
   {id:'alliance',name:'会盟碑亭',create:()=>museumRoom(true),stop:'heritage',

@@ -16,8 +16,8 @@ export const campus = [
 export const blocks = [
   {id:'east-wing', index:0, name:'宿舍',height:21.9, wall:'#e4e1da',roof:'#e6e9ea'},
   {id:'gate-wing', index:2, name:'建设路沿街楼',height:14.6, wall:'#d4a597'},
-  {id:'blue-hall', index:3, name:'蓝顶场馆',height:11, roof:'#89cced', roofType:null,
-    ring:[[-37,-26],[-39,-61],[-7,-63],[-6,-76],[15,-77],[17,-35],[7,-29],[7,-26]]},
+  {id:'blue-hall', index:3, name:'食堂',height:15, roof:'#89cced', roofType:null,
+    ring:[[-37,-26],[-39,-66],[-9,-68],[-8,-81],[15,-82],[17,-35],[7,-29],[7,-24]]},
   {id:'hall', index:4, name:'紫光楼',height:20.5,ring:[[20.8,-8.5],[41.8,-11.8],[51.3,46],[30,49]]},
   {id:'courtyard', index:7, name:'爨文化博物馆',height:5.8,style:'heritage',roofType:'tile',roof:'#ca8036',wall:'#a44632'},
   {id:'west-wing', index:12, name:'球场旁小楼',height:10.8,style:'school',wall:'#9d5842',roof:'#ebe7dd'},

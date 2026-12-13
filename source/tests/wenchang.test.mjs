@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { Group, Matrix4, Vector3 } from '../vendor/three/build/three.module.js';
 
 const dir = new URL('../packages/map-system/maps/wenchang/', import.meta.url);
 const read = file => readFile(new URL(file, dir), 'utf8');
@@ -11,6 +12,7 @@ const html = await read('play.html');
 const { blocks, courtBanks } = await import(new URL('layout.js',dir));
 const { mapPaths, toOverview } = await import(new URL('plan.js',dir));
 const { museumPoint } = await import(new URL('museum-entrance.js',dir));
+const { buildWildlife } = await import(new URL('wildlife.js',dir));
 const { rooms,createVisit } = await import(new URL('interiors/visit.js',dir));
 const { editableFinishes,applyFinish } = await import(new URL('interiors/finish-controls.js',dir));
 
@@ -63,6 +65,93 @@ test('树干、镂空叶片与树荫分批绘制，树干有碰撞且让开中�
   checkSegments([[0, 36], [0, -4]], world.isBlocked, '入口中轴');
 
   checkSegments([museumPoint(0, 8), museumPoint(0, -9)], world.isBlocked, '爨园门洞');
+});
+
+test('北门朝向、下沉广场高差和明月亭入口与实景位置一致', () => {
+  const north=map.toLocal([-65,77]);
+  assert.ok(Math.hypot(...museumPoint(0,8).map((v,i)=>v-north[i]))<.01);
+  const height=(u,v)=>world.getGroundY(...map.toLocal([u,v]));
+  assert.ok(Math.abs(height(-2,26)-.48)<1e-6);
+  assert.ok(height(-2,20)>height(-2,26));
+  assert.ok(height(-2,39)>height(-2,26)&&height(-2,39)<height(-2,41));
+  for(const u of [-4.03,-2,.03])assert.ok(world.isObstructed(...map.toLocal([u,17.54])));
+  checkSegments([[-128,-12.7],[-128,-16.05]].map(map.toLocal),world.isBlocked,'明月亭台阶');
+  assert.ok(world.isObstructed(...map.toLocal([-128,-17])));
+  assert.ok(height(-128,-16)>height(-128,-14.4)&&height(-128,-14.4)>height(-128,-13));
+  assert.match(html,/id="south-view"/);
+});
+
+function animalPositions(root, name = '文昌·动物投影') {
+  const mesh = root.getObjectByName(name);
+  assert.ok(mesh?.isInstancedMesh);
+  const matrix = new Matrix4();
+  return Array.from({length:mesh.count}, (_,i) => {
+    mesh.getMatrixAt(i,matrix);
+    return new Vector3().setFromMatrixPosition(matrix);
+  });
+}
+
+test('动物合批绘制，飞鸟持续移动，两只松鼠沿树枝活动，两只猫留在花坛', () => {
+  const fur = '文昌·飞鸟、松鼠和猫';
+  const initial = animalPositions(world.root,fur);
+  const airborne = initial.findIndex(p=>p.y>world.getGroundY(p.x,p.z)+2);
+  assert.ok(airborne>=0);
+  const ground = animalPositions(world.root);
+  assert.equal(ground.length,4);
+  // Each bird has one beak, each squirrel two ears and each cat four ear parts.
+  assert.equal(animalPositions(world.root,'文昌·耳尖与鸟喙').length,14);
+  const ranges = ground.map(()=>0);
+  const bodies=world.root.getObjectByName(fur);
+  const pose=new Matrix4();
+
+  for (let frame=1; frame<=240; frame++) {
+    world.update(.125,frame*.125);
+    const positions=animalPositions(world.root);
+    positions.forEach((p,i)=>{
+      ranges[i]=Math.max(ranges[i],p.distanceTo(ground[i]));
+      assert.ok(!world.isBlocked(p.x,p.z,.4), '动物路径 '+[p.x,p.z]);
+      if(i<2){
+        const t=(13.98-Math.abs(p.x))/1.95;
+        assert.ok(t>=-.001 && t<=1.001);
+        assert.ok(Math.abs(p.y-(3.921+.163*t))<.002);
+        assert.ok(Math.abs(p.z-((i===0?13.18:24.88)+.7*t))<.002);
+      }else{
+        assert.ok(Math.abs(p.y-1.722)<.002);
+        assert.ok(Math.abs(Math.abs(p.x)-14.2)<2.4 && Math.abs(p.z-(p.x<0?27:1))<3.2);
+      }
+    });
+    // The Y row projects each unit sphere onto the vertical axis. Check even
+    // small moving parts, such as a squirrel's acorn at the bottom of a leap.
+    for (let i=0; i<bodies.count; i++) {
+      bodies.getMatrixAt(i,pose);
+      const e=pose.elements, x=e[12], z=e[14];
+      const bottom=e[13]-Math.hypot(e[1],e[5],e[9]);
+      const surface=.27;
+      assert.ok(bottom>=world.getGroundY(x,z)+surface-.004, '动物部件落入地面 '+i);
+    }
+    if (frame===8) {
+      const now=animalPositions(world.root,fur);
+      assert.ok(now[airborne].distanceTo(initial[airborne])>2);
+    }
+  }
+  assert.ok(ranges[0]>1.9 && ranges[1]>1.9 && ranges[2]===0 && ranges[3]>3);
+  assert.ok(bodies.instanceMatrix.array.every(Number.isFinite));
+});
+
+test('走近时松鼠退回树干，猫停下，走远后继续散步', () => {
+  const root=new Group();
+  const branch=[new Vector3(-14,3.9,13),new Vector3(-12,4.1,13)];
+  const update=buildWildlife(root,[branch]);
+  for(let i=0;i<44;i++)update(.1,i*.1);
+  const [tip]=animalPositions(root);
+  assert.ok(tip.x>-12.1);
+  for(let i=0;i<6;i++)update(.1,4.4+i*.1,tip);
+  assert.ok(animalPositions(root)[0].x<-13.9);
+  const cat=animalPositions(root)[2];
+  for(let i=0;i<10;i++)update(.1,5+i*.1,cat);
+  assert.ok(animalPositions(root)[2].equals(cat));
+  for(let i=0;i<40;i++)update(.1,6+i*.1,tip);
+  assert.ok(animalPositions(root)[2].distanceTo(cat)>.8);
 });
 
 test('地标按钮与传送点一一对应，落点可通行', () => {
@@ -122,8 +211,47 @@ test('室内入口有资料链接，观察位置均可通行',()=>{
     for(const {x,z,name} of room.views)assert.ok(!room.blocked(x,z),entry.name+name);
     assert.ok(room.blocked(room.width/2,0));
     assert.ok(room.scene.children.some(m=>m.isInstancedMesh&&m.count>50));
+    assert.ok(room.views.every(v=>Number.isFinite(v.yaw+v.pitch)),entry.name);
     room.dispose();
   }
+});
+
+test('普通教室、食堂与宿舍的通道和功能区可以步行到达',()=>{
+  const load=id=>rooms.find(r=>r.id===id).create();
+  function aisle(room,x,start,end){
+    for(let z=start;z<end;z+=.04)assert.ok(!room.blocked(x,z),'过道被挡 '+[x,z]);
+  }
+  for(const id of ['rixin','ziguang']){
+    const room=load(id);
+    for(const x of [-1.99,0,1.99])aisle(room,x,-3.28,4.55);
+    aisle(room,1.3,-4.3,-3.28);
+    const cameras=room.scene.children.filter(m=>m.name==='壁挂监控');
+    assert.equal(cameras.filter(m=>m.position.z<0&&m.position.y>2.4).length,3);
+    assert.equal(cameras.filter(m=>m.position.z>0&&m.position.y>2.4).length,1);
+    for(const z of [-3.91,3.91]){
+      assert.ok(room.blocked(3.65,z)&&!room.blocked(3.4,z));
+    }
+    assert.ok(room.blocked(-.52,-4)&&room.blocked(.65,-2.41));
+    room.dispose();
+  }
+  const dining=load('dining');
+  aisle(dining,0,-5.91,10.5);
+  aisle(dining,6.3,-5.91,9);
+  assert.ok(dining.blocked(8,10)&&dining.blocked(0,-7));
+  dining.update(0);
+  const tray=dining.scene.children.find(m=>m.isMesh&&m.children.length);
+  const start=tray.position.x;
+  dining.update(1);
+  assert.ok(tray.position.x>start);
+  assert.ok(dining.blocked(1.63,-1.4));
+  dining.dispose();
+  const dryer=load('dryer');
+  assert.equal(dryer.scene.children.find(m=>m.material?.name==='mirror').count,2);
+  for(const x of [-1.07,1.07]){
+    aisle(dryer,x,-4,1.94);
+    assert.ok(dryer.blocked(2.4,3.34));
+  }
+  dryer.dispose();
 });
 
 test('室内各材质独立调节，复用纹理可还原，退出时只释放一次',()=>{
@@ -170,7 +298,7 @@ test('室内无浮点渲染目标时仍可使用静态阴影与独立的展柜�
     assert.equal(room.scene.environment,null);
     const groups=editableFinishes(room.scene);
     for(const {label} of groups.values())assert.ok(label);
-    if(entry.id!=='lecture'){
+    if(entry.stop==='heritage'){
       const glass=groups.get('glass').items[0].m;
       assert.ok(glass.transparent&&!glass.depthWrite&&glass.roughness>=.55);
       assert.ok(groups.get('basalt').items[0].m.roughness>glass.roughness);

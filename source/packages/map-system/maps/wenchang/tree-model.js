@@ -120,7 +120,7 @@ export function createTreeBatch(root) {
     }
   }
 
-  function tree(x, y, z, r, h, kind, wash = false) {
+  function tree(x, y, z, r, h, kind, wash = false, perch = false) {
     const rand = randomSource(Math.round(x*75241 + z*34613));
     const origin = new Vector3(x,y,z);
     const point = (a,d,t) => radial(a,d*r,t*h).add(origin);
@@ -146,6 +146,18 @@ export function createTreeBatch(root) {
     trunk.push(split);
     radii.push(.85*radius);
     shadowPatch(x+h*.23,z-h*.33,r*1.29);
+    // A low, nearly horizontal bough on the path-facing side of the tree.
+    // Return its upper surface so the paws track the same geometry.
+    let run;
+    if(perch){
+      const side=Math.sign(x);
+      const anchor=knee.clone().lerp(split,.21);
+      const start=new Vector3(x-side*.67,y+2.08,z+.18);
+      const end=new Vector3(x-side*2.62,y+2.28,z+.88);
+      const tip=end.clone().add(new Vector3(-side*.47,.33,.25));
+      limb(wood,[anchor,start,end,tip],[.14,.128,.091,.027],bark,10);
+      run=[start.addScaledVector(up,.119),end.addScaledVector(up,.082)];
+    }
     const raised = y > terrainElevation(x,z);
     shadowPatch(x,z,raised ? 1 : 1.45,raised ? y : undefined);
 
@@ -193,6 +205,7 @@ export function createTreeBatch(root) {
     }
     limb(wood,trunk,radii,bark,9,wash ? 2 : -1);
     spray(joint,r*crown,9,kind,light+.72,rand);
+    return run;
   }
 
   function shrub(x,y,z,r,h,kind='dark') {

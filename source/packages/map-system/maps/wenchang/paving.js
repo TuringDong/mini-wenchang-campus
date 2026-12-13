@@ -2,7 +2,7 @@ import * as THREE from '../../../../vendor/three/build/three.module.js';
 import source from './scene-data.js';
 import { paths, roads, trackPoint } from './layout.js';
 import { addCourts } from './sports-courts.js';
-import { bounds, circle, high, mapOutline, rectangle, tau, terrainElevation, toLocal, zShift } from './plan.js';
+import { bounds, plazaCenter, plazaRadius, circle, high, mapOutline, rectangle, terrainElevation, toLocal } from './plan.js';
 
 const blend = THREE.MathUtils.lerp;
 function addPavingSurface(root, layers, elevation) {
@@ -39,6 +39,10 @@ function addPavingSurface(root, layers, elevation) {
         ctx.fill();
       }
     }
+    ctx.globalCompositeOperation='destination-out';
+    ctx.beginPath();
+    ctx.arc(...plazaCenter,plazaRadius,0,2*Math.PI);
+    ctx.fill();
     const map=new THREE.CanvasTexture(canvas);
     map.colorSpace=THREE.SRGBColorSpace;
     map.minFilter=THREE.LinearMipmapLinearFilter;
@@ -84,7 +88,15 @@ export function buildPaving({ root, floor, box, walls }) {
   const terraces=[[bounds.minZ,37],[37,47],[47,bounds.maxZ]];
   for(const [lo,hi] of terraces){
     const stripPoly=clipAt(clipAt(mapOutline,lo,true),hi,false);
-    floor(stripPoly,'#899a69',-.10);
+    if(hi!==37)floor(stripPoly,'#899a69',-.10);
+    else {
+      const outer=stripPoly.map(p=>new THREE.Vector2(...p));
+      const hole=circle(...plazaCenter,plazaRadius,128).map(p=>new THREE.Vector2(...p));
+      const vertices=[...stripPoly,...hole.map(p=>p.toArray())];
+      for(const triangle of THREE.ShapeUtils.triangulateShape(outer,[hole])){
+        floor(triangle.map(i=>vertices[i]),'#899a69',-.10);
+      }
+    }
   }
   const pavingLayers = [];
   function lane(pts,width,color,order) {
@@ -99,19 +111,20 @@ export function buildPaving({ root, floor, box, walls }) {
     lane(path,6.2,'#bfbeb1',.034);
     lane(path,4.9,'#858a89',.039);
   }
-  // Preserve the surveyed amphitheatre, running lanes and football markings.
+  // Preserve the surveyed running lanes and football markings.
   // The original export interleaved these with obsolete roads and court pads.
-  const amphitheatre=source.ground.slice(25,30);
   const track=source.ground.slice(77,86);
   const football=source.ground.slice(86,97);
-  for(const item of [...amphitheatre,...track,...football]){
-    const path=item.ring.map(p=>toLocal(amphitheatre.includes(item)?p:trackPoint(p)));
+  for(const item of [...track,...football]){
+    const path=item.ring.map(p=>toLocal(trackPoint(p)));
     pavingLayers.push({path, color:item.fill || item.stroke,
       width:item.fill ? undefined : item.width, order:.043+item.z*.18});
   }
   for(const [u,v,r] of [[51,94,8.4],[-34,84,15]]){
     pavingLayers.push({path:circle(...toLocal([u,v]),r),color:'#b5ad98',order:.032});
   }
+  lane([[-128,-14],[-128,-5],[-133,-5]],1.64,'#c4b7a5',.05);
+  pavingLayers.push({path:[[-124,131],[-105,131],[-105,138],[-124,138]].map(toLocal),color:'#ccbea4',order:.06});
   addCourts(pavingLayers);
   // Paths and the library's forecourt meet the lane between the two buildings.
   pavingLayers.push({path:[[-134,99],[-133,112],[-118,112],[-118,99]].map(toLocal),
@@ -132,14 +145,9 @@ export function buildPaving({ root, floor, box, walls }) {
   for(let i=0;i<6;i++){
     mark(-89.4-i*.60,32.2+i*1.04,-109.9-i*.60,26.1+i*1.04,.054,.093,'#a69d8e');
   }
-  const statueZ=zShift;
-  pavingLayers.push({path:circle(0,statueZ,3.65),color:'#b4a38d',order:.115});
-  for(let i=0;i<8;i++){
-    const angle=i*tau/8;
-    const path=[[1.9,0],[3.48,0],[2.14,.078]]
-      .map(([r,a])=>[r*Math.sin(angle+a),statueZ+r*Math.cos(angle+a)]);
-    pavingLayers.push({path,color:'#6c675d',order:.13});
-  }
+  // Crossing and stone approach on the central axis.
+  pavingLayers.push({path:rectangle(0,6,23,6),color:'#888884',order:.10});
+  for(let i=-3;i<=3;i++)mark(i*1.56,3.65,i*1.56,8.35,.75,.11,'#f3ecd8');
   addPavingSurface(root, pavingLayers, terrainElevation);
   const steps=12;
   for(let i=0;i<steps;i++){

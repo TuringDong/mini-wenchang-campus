@@ -68,7 +68,7 @@ export function createBuildingTools({ root, fill, footprints }) {
         return [x+dz*e*winding/length,blend(bottom,top,f),z-dx*e*winding/length];
       };
       const panel=(s,t,u,v,c,e=.016)=>fill([point(s,t,e),point(u,t,e),point(u,v,e),point(s,v,e)],c);
-      if(length<.07)continue;
+      if(length<.0001)continue;
       panel(0,0,1,1,material.wall,0);
       if(length<1.9||rise<2.6)continue;
       if(material.style==='heritage'){
@@ -178,7 +178,7 @@ export function buildBuildings({ walls, footprints }) {
     const oldStair=object.height<1.8&&ex>99&&ey<23;
     const oldStatue=Math.abs(ex-67)<2.05&&Math.abs(ey-15)<2.05;
     const [mx,my]=object.ring.reduce(([x,y],p)=>[x+p[0]/object.ring.length,y+p[1]/object.ring.length],[0,0]);
-    const oldMuseum=Math.abs(mx+65)<14&&my>94&&my<125&&
+    const oldMuseum=Math.abs(mx+65)<14&&my>84&&my<101.2&&
       (object.roofType==='tile'||(object.ring.length===12&&object.height===1.2));
     if(nearPreviousGate||oldStair||oldStatue||oldMuseum)continue;
     const ring=object.ring.map(toLocal);

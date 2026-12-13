@@ -122,6 +122,7 @@ footer{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;fo
         <option value="library">田径场到图书馆</option>
         <option value="heritage">田径场到博物馆</option>
       </select>
+      <button class="btn" id="south-view" type="button" aria-pressed="false">南侧鸟瞰</button>
       <button class="btn" id="aerial-button" type="button" aria-pressed="false">全校鸟瞰</button>
     </div>
   </header>
@@ -142,6 +143,10 @@ footer{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;fo
   <section class="rooms" aria-label="室内参观">
     <strong>室内参观</strong>
     <button type="button" class="btn" data-room="lecture">北侧阶梯教室</button>
+    <button type="button" class="btn" data-room="rixin">日新楼教室</button>
+    <button type="button" class="btn" data-room="ziguang">紫光楼教室</button>
+    <button type="button" class="btn" data-room="dryer">宿舍活动室</button>
+    <button type="button" class="btn" data-room="dining">食堂一层</button>
     <button type="button" class="btn" data-room="cuan">爨宝子碑展室</button>
     <button type="button" class="btn" data-room="alliance">会盟碑亭</button>
     <div class="room-panel" hidden>
@@ -166,8 +171,13 @@ footer{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;fo
     <button class="stop" type="button" data-stop="stairs">入口台阶</button>
     <button class="stop" type="button" data-stop="statue">孔子像</button>
     <button class="stop" type="button" data-stop="hall">紫光楼</button>
+    <button class="stop" type="button" data-stop="rixin">日新楼</button>
+    <button class="stop" type="button" data-stop="dorm">宿舍</button>
+    <button class="stop" type="button" data-stop="canteen">食堂</button>
     <button class="stop" type="button" data-stop="center">紫薇花活动中心</button>
     <button class="stop" type="button" data-stop="field">田径场</button>
+    <button class="stop" type="button" data-stop="mingyue">明月亭</button>
+    <button class="stop" type="button" data-stop="plaza">下沉广场</button>
     <button class="stop" type="button" data-stop="library">图书馆</button>
     <button class="stop" type="button" data-stop="heritage">爨文化博物馆</button>
   </nav>

@@ -24,12 +24,15 @@ function plantGardens({ shrub }, plant) {
       [27,24.7,2.3,8.9,'tall'],[14,14.2,3.6,8.1,'broad'],[1,.3,2.4,10.3,'tall'],[-16,-15,3.2,7.2,'dark']
     ];
     for (const [z,stem,r,h,kind] of beds) {
-      plant(side*14.65,stem,r,h,kind,true,high+.27);
+      const perch=side<0 ? z===14 : z===27;
+      plant(side*14.65,stem,r,h,kind,true,high+.27,perch);
+      // Leave the inside edge of the two cat beds open.
+      const inset=(side<0 ? z===27 : z===1) ? .94 : 0;
       const accent = z===14 || z===-16 ? 'copper':'lime';
       const end = stem<z ? 1 : -1;
-      shrub(side*13.07,high+.27,z-1.9,1.35,1.77,'dark');
-      shrub(side*12.6,high+.27,z+.24,.94,1.04,accent);
-      shrub(side*13.24,high+.27,z+2.07,1.41,1.8,'broad');
+      shrub(side*(13.07+inset),high+.27,z-1.9,1.35,1.77,'dark');
+      shrub(side*(12.6+inset),high+.27,z+.24,.94,1.04,accent);
+      shrub(side*(13.24+inset),high+.27,z+2.07,1.41,1.8,'broad');
       shrub(side*15.29,high+.27,z+end*2.01,1.35,1.65,'dark');
       shrub(side*14.28,high+.27,z+end*.61,.91,1.31,accent);
       shrub(side*15.77,high+.27,z-end*1.56,.86,1.06,'lime');
@@ -62,6 +65,40 @@ function plantGardens({ shrub }, plant) {
     [18.43,55,1.33,1.48,'dark'],[18.71,57.2,1.67,1.46,'lime'],[19.2,60.1,1.89,2.1,'dark']
   ]) shrub(x,groundHeight(x,z)-.10,z,r,h,kind);
 
+  for(const s of [-1,1]){
+    for(let j=0;j<7;j++){
+      const [x,z]=toLocal([-128+s*1.79,-13.6+j*1.1]);
+      shrub(x,high-.08,z,.84,j===0?1.8:.86,j%3?'dark':'lime');
+    }
+    for(let j=0;j<11;j++){
+      const [x,z]=toLocal([-2+s*(4.7+j*.8),14.55]);
+      shrub(x,high+2.72,z,.96,1.04,'dark');
+    }
+    const [x,z]=toLocal([-2+4.8*s,21]);
+    shrub(x,high-.31,z,.83,.86,'lime');
+    for(let j=0;j<4;j++){
+      const [a,b]=toLocal([-116+s*(6+j*1.26),135.85]);
+      shrub(a,high-.1,b,.85,1.24,'dark');
+    }
+  }
+  for(let i=-5;i<=5;i++){
+    const [x,z]=toLocal([-2+i*.79,14.55]);
+    shrub(x,high+2.72,z,.95,1.04,'dark');
+    shrub(x,groundHeight(x,z),z,1.04,1.53,'broad');
+  }
+  // Frame the sculpture, shade the back of Mingyue and line the courts.
+  for(const s of [-1,1]){
+    for(const z of [-18,-12,-6]){
+      plant(8.7*s,z,2.7,8.1+(z+18)*.14,'tall',true,high+.05);
+      for(let j=0;j<4;j++)shrub(7.3*s,high,z+1.35*j,.93,1.16,j===1?'lime':'dark');
+    }
+    for(let j=0;j<7;j++){
+      const [x,z]=toLocal([-2+s*(2+j*1.06),16]);
+      shrub(x,groundHeight(x,z),z,1.12,1.36,j%2?'lime':'dark');
+    }
+  }
+  for(const u of [-128,-124.6])plant(...toLocal([u,-23.5]),3.5,8.8,'broad',true);
+  for(let u=-15;u<86;u+=7.6)plant(...toLocal([u,139.7]),2.5,6.5,'dark',true);
   // The Cuan garden is rotated relative to the campus. Its terrace, planter
   // rims and steps are built in museum-entrance.js. Keep the centreline clear.
   for (const s of [-1,1]) {
@@ -82,20 +119,21 @@ function plantGardens({ shrub }, plant) {
 
 export function buildTrees({ root, footprints }) {
   const batch=createTreeBatch(root);
-  const trunks=[];
+  const trunks=[],perches=[];
   const walks=Object.values(tours).map(({start,points})=>{
     const {x,z}=route.find(p=>p.id===start);
     return [[x,z],...points];
   });
   const solids=[...mapPitches,...footprints].map(ring=>[...ring,ring[0]]);
-  function plant(x,z,r,h,kind,wash=false,y=groundHeight(x,z)-.10) {
+  function plant(x,z,r,h,kind,wash=false,y=groundHeight(x,z)-.10,perch=false) {
     if (!inside(mapOutline,x,z) || mapPaths.some(p=>nearLine(p,x,z,3.55))) return;
     if (walks.some(p=>nearLine(p,x,z,1.45))) return;
     if (route.some(p=>Math.hypot(p.x-x,p.z-z)<4.5)) return;
     if (trunks.some(([a,b])=>Math.hypot(x-a,z-b)<4)) return;
     if (solids.some(p=>inside(p,x,z) || nearLine(p,x,z,Math.min(2.75,r*.72)))) return;
     trunks.push([x,z]);
-    batch.tree(x,y,z,r,h,kind,wash);
+    const run=batch.tree(x,y,z,r,h,kind,wash,perch);
+    if(run)perches.push(run);
   }
   plantGardens(batch,plant);
 
@@ -105,6 +143,7 @@ export function buildTrees({ root, footprints }) {
     if (Math.abs(along)<16 && front>-15 && front<30) return;
     if (Math.abs(x)<18 && z>-35 && z<84) return;
     if (Math.hypot(u-51,v-94)<8.4 || (u>-48 && u<-17 && v>72 && v<98)) return;
+    if (Math.abs(u+128)<4 && Math.abs(v+17)<12) return;
     if (u<-100 && v>96 && v<116) return;
     if (u>-25 && u<23 && v>9 && v<45) return;
     const tall = v>64 && u<0 || seed>.68;
@@ -129,4 +168,5 @@ export function buildTrees({ root, footprints }) {
   }
   for (const [x,z] of trunks) footprints.push(rectangle(x,z,.44,.44));
   batch.finish();
+  return perches;
 }

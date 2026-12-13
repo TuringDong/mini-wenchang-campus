@@ -1,5 +1,5 @@
 const labels={
-  upholstery:'座椅布面',walnut:'深色木器',oak:'浅木墙板',curtain:'窗帘',
+  mirror:'活动室镜面',upholstery:'座椅布面',walnut:'深色木器',oak:'浅木墙板',curtain:'窗帘',
   porcelain:'教室地砖',plaster:'墙面涂料',ceiling:'吊顶面板',enamel:'烤漆金属',
   basalt:'碑石',glass:'展柜玻璃',steel:'拉丝金属',brass:'黄铜',lacquer:'漆木',
   limestone:'石台与柱础',paving:'石材地砖',vermilion:'朱红墙面',paint:'梁枋彩绘',paper:'纸张',slate:'哑光涂层'

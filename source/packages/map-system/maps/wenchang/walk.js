@@ -17,7 +17,8 @@ for(const [x,z] of libraryFootprint){
 }
 libraryAnchor.y=23;
 const labelPoint=new THREE.Vector3();
-const aerialFocus=toLocal([69,4]);
+let aerialFocus=toLocal([69,4]),southAerial=false;
+const southView=document.querySelector('#south-view');
 const viewport=document.querySelector('.viewport');
 const labels=[];
 function label(text,u,v,height){
@@ -27,7 +28,7 @@ function label(text,u,v,height){
   const [x,z]=toLocal([u,v]);
   labels.push({el,anchor:new THREE.Vector3(x,height,z)});
 }
-for(const id of ['arc','track-wing','far-wing','east-wing','old-dorm','toilet','courtyard']){
+for(const id of ['arc','track-wing','far-wing','east-wing','old-dorm','toilet']){
   const b=blocks.find(b=>b.id===id);
   const [u,v]=b.ring.reduce(([a,c],[x,y])=>[a+x/b.ring.length,c+y/b.ring.length],[0,0]);
   label(b.name,u,v,b.height+3);
@@ -35,6 +36,9 @@ for(const id of ['arc','track-wing','far-wing','east-wing','old-dorm','toilet','
 label('东门',147,-25,7);
 label('南门',-116,134,6);
 label('空中连廊',43,51,21);
+label('爨文化博物馆',-65,85,8);
+label('明月亭',-128,-17,9);
+label('下沉广场',-2,26,3);
 label('小公园',51,94,7);
 label('车库入口',79,-51,5);
 label('车库出口',18,-40,5);
@@ -175,7 +179,7 @@ function updateStop(){
   if(stop===activeStop)return;
   activeStop=stop;
   if(entry){
-    enterRoom.textContent=entry.id==='lecture'?'北侧阶梯教室':'入馆参观';
+    enterRoom.textContent=entry.stop==='heritage'?'入馆参观':roomButtons.find(b=>b.dataset.room===entry.id).textContent;
     enterRoom.onclick=()=>openRoom(entry);
   }
   stageName.textContent=stop.name;
@@ -190,9 +194,12 @@ function stopTour(message=''){
   tourButton.setAttribute('aria-pressed','false');
   if(message)status.textContent=message;
 }
-function setAerial(enabled){
+function setAerial(enabled,south=false){
+  southAerial=south;
+  aerialFocus=south?toLocal([24,38]):toLocal([69,4]);
+  southView.setAttribute('aria-pressed',String(south));
   aerial=enabled;
-  if(enabled){resetJoystick();aerialScale=1;aerialHeading=initialHeading;}
+  if(enabled){resetJoystick();aerialScale=south?.64:1;aerialHeading=south?-1.83:initialHeading;}
   viewport.classList.toggle('is-aerial',enabled);
   libraryLabel.hidden=!enabled;
   if(!enabled)for(const {el} of labels)el.hidden=true;
@@ -238,7 +245,7 @@ function updateTour(){
 }
 function updateCamera(dt){
   const p=player.position;
-  const pitch=aerial?.81:elevation;
+  const pitch=aerial?(southAerial?.53:.81):elevation;
   let orbitDistance=distance;
   if(aerial){
     // Include perspective depth so the courts nearest the gate also fit on phones.
@@ -397,6 +404,7 @@ libraryLabel.addEventListener('click',()=>jumpTo('library'));
 waypointButtons.forEach(button=>button.addEventListener('click',()=>jumpTo(button.dataset.stop)));
 tourSelect.addEventListener('change',()=>stopTour('已选路线，可点击自动步行。'));
 tourButton.addEventListener('click',toggleTour);
+southView.addEventListener('click',()=>{exitRoom();setAerial(!southAerial,!southAerial);});
 aerialButton.addEventListener('click',()=>{exitRoom();setAerial(!aerial);});
 new ResizeObserver(resize).observe(viewport);
 resize();
@@ -410,6 +418,7 @@ function animate(now){
   if(visit){
     for(let i=0;i<steps;i++)visit.step(dt/steps,keys,joystick,camera.aspect);
     if(now>=nextMap){visit.draw(mapCtx,map.width,map.height);nextMap=now+50;}
+    visit.room.update?.(now*.001);
     renderer.render(visit.room.scene,visit.camera);
     requestAnimationFrame(animate);
     return;
@@ -418,6 +427,7 @@ function animate(now){
     updateTour();
     player.update(dt/steps,keys,movementCamera);
   }
+  world.update(dt,now*.001,player.position);
   updateCamera(dt);
   updateStop();
   if(now>=nextMap){drawMiniMap();nextMap=now+50;}

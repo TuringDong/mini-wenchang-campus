@@ -1,10 +1,9 @@
 import * as THREE from '../../../../vendor/three/build/three.module.js';
 
-const angle=Math.PI/2+.46;
+// The surveyed north hall starts at (-65, 86). The garden extends south.
+const angle=.46-Math.PI/2;
 const c=Math.cos(angle),s=Math.sin(angle);
-// Origin follows the southern edge of the existing heritage precinct.
-// Local +z faces geographic south, and the inner court lies behind the gate.
-const origin=[-34.60,-174.46];
+const origin=[-4.122524707338158,-159.35529716095573]; // survey (-65,85)
 const terrace=.65;
 const stairRun=2.75;
 export const museumCamera=[-angle,.14,13.7];
@@ -25,7 +24,7 @@ export function museumGroundOffset(x,z){
 
 export function buildMuseumEntrance(root,baseY,footprints){
   const section=new THREE.Group();
-  section.name='爨文化博物馆 · 南碑瑰宝门楼';
+  section.name='爨文化博物馆 · 北门 · 南碑瑰宝';
   section.position.set(origin[0],baseY,origin[1]);
   section.rotation.y=-angle;
   root.add(section);
@@ -67,9 +66,9 @@ export function buildMuseumEntrance(root,baseY,footprints){
       ctx.fillRect(rand(i*3)*w,rand(i*3+1)*h,1+rand(i*3+2)*3,1);
     }
   }));
-  const plaster=material('#dfd6c3'), white=material('#e5dece');
-  const red=material('#641c20'),redLight=material('#893034'),redDark=material('#3d1719');
-  const recess=material('#243334'), glass=material('#697677');
+  const plaster=material('#f3e8d4'), white=material('#e5dece');
+  const red=material('#822436'),redLight=material('#a44149'),redDark=material('#3d1719');
+  const recess=material('#243334'), glass=material('#bcae96');
   const teal=material('#315853'), eaveBlue=material('#31435a'), foot=material('#656d72');
   const antique=material('#a58e67'), gold=material('#bd8f47');
   const sill=material('#92978e'), concrete=material('#aca28e'), concreteLight=material('#c1b6a2');
@@ -112,7 +111,7 @@ export function buildMuseumEntrance(root,baseY,footprints){
   }));
   const plaque=material('#fff1cf',texture(768,262,(ctx,w,h)=>{
     const glow=ctx.createLinearGradient(0,0,w*.2,h);
-    glow.addColorStop(0,'#672520');glow.addColorStop(1,'#451c19');
+    glow.addColorStop(0,'#91384a');glow.addColorStop(1,'#6b2534');
     ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
     for(let j=0;j<4;j++){
       ctx.lineWidth=j?2:8;ctx.strokeStyle=j%2?'#a27a47':'#e1b76b';
@@ -135,7 +134,7 @@ export function buildMuseumEntrance(root,baseY,footprints){
       ctx.fillRect(rand(i*4)*w,rand(i*4+1)*h,2+6*rand(i*4+2),2);
     }
   }));
-  const roofPalette=['#875638','#99603a','#a76c42','#b17950','#8c5c41']
+  const roofPalette=['#a45839','#b76a40','#c47849','#d6945f','#8c5c41']
     .map(color=>material(color,null,THREE.DoubleSide));
   const roofShade=material('#443c36',null,THREE.DoubleSide);
   const crest=material('#986745');
@@ -239,7 +238,7 @@ export function buildMuseumEntrance(root,baseY,footprints){
         const vx=x-width*.5+.13+(j+.5)*spacing;
         if(!isDoor){
           box(vx,y,front+face*.034,spacing*.68,height*.48,.019,recess);
-          box(vx,y,front+face*.057,spacing*.30,height*.42,.022,glass);
+          box(vx,y,front+face*.057,spacing*.53,height*.46,.022,glass);
           box(vx-spacing*.41,y,front+face*.038,.046,height*.64,.05,redLight);
           for(const dir of [-1,1])bead(vx,y+dir*height*.397,front+face*.063,.073,.054,.015,antique);
         }
@@ -267,8 +266,8 @@ export function buildMuseumEntrance(root,baseY,footprints){
     box(x,base+height*.795,z+.58,span,.46,.135,painted);
     box(x,base+height*.946,z+.575,span+.62,.42,.18,painted);
     if(!inner){
-      box(x,base+height*.833,z+.737,2.35,.72,.131,redDark);
-      box(x,base+height*.833,z+.813,2.25,.69,.021,plaque);
+      box(x,base+height*.833,z+.737,2.65,.86,.131,redDark);
+      box(x,base+height*.833,z+.824,2.55,.81,.021,plaque);
     }
     box(x,base+.065,z+.21,2*half,.135,1.06,sill);
   }
@@ -306,7 +305,29 @@ export function buildMuseumEntrance(root,baseY,footprints){
   opening(0,-12.3,1.91,3.80,3.51,true);
   roof({x:0,z:-12.3,half:2.73,depth:1.15,eave:at+3.70,rise:.53,tip:.62,rows:7,hip:.63});
   for(const side of [-1,1]){
-    box(side*5.78,at+1.33,-12.39,6.84,2.66,.53,plaster);
+    // South courtyard wall. The pierced fan and bamboo flank the inner gate.
+    const x=side*5.78, clay=material('#ae4634');
+    for(const k of [-1,1])box(x+k*2.2,at+1.33,-12.39,2.44,2.66,.53,clay);
+    box(x,at+.49,-12.39,1.96,.98,.53,clay);
+    box(x,at+2.41,-12.39,1.96,.5,.53,clay);
+    const shape=new THREE.Shape();
+    shape.moveTo(-.98,0);shape.lineTo(.98,0);shape.lineTo(.98,1.18);shape.lineTo(-.98,1.18);shape.closePath();
+    const hole=new THREE.Path();
+    hole.moveTo(-.86,.82);hole.quadraticCurveTo(0,1.32,.86,.82);
+    hole.lineTo(.4,.12);hole.quadraticCurveTo(0,.38,-.4,.12);hole.closePath();
+    shape.holes.push(hole);
+    const fan=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.56,bevelEnabled:false}),white);
+    fan.position.set(x,at+.98,-12.67);section.add(fan);
+    for(const k of [-1,0,1])box(x+k*.27,at+1.6,-12.38,.056,.87,.12,white);
+    for(let i=0;i<8;i++){
+      const u=x+side*(1.08+i*.16),z=-11.74+rand(i)*.29,h=2.2+rand(i+12)*1.74;
+      box(u,at+h/2,z,.057,h,.057,greenery);
+      for(let j=0;j<9;j++){
+        const a=i*2+j*2.4;
+        addShape(smallBead,greenery,u+.24*Math.cos(a),at+h-j*.145,z+.24*Math.sin(a),.33,.036,.064,-a);
+      }
+    }
+    obstacle(x+side*1.66-.73,x+side*1.66+.73,-12.1,-11.32);
     box(side*5.78,at+2.72,-12.39,6.95,.16,.72,crest);
     obstacle(side*5.78-3.42,side*5.78+3.42,-12.65,-12.12);
   }
