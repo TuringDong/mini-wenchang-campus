@@ -1,5 +1,5 @@
-import { gardenTools } from './garden-tools.js';
-import { tau, plazaDepth } from './plan.js';
+import { gardenTools } from '../core/garden-tools.js';
+import { tau, plazaDepth } from '../core/plan.js';
 
 export function buildPlaza(tools){
   const {face,post,box}=gardenTools(tools,-2,26);

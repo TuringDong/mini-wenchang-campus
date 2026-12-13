@@ -1,5 +1,5 @@
-import * as THREE from '../../../../vendor/three/build/three.module.js';
-import { high, tau } from './plan.js';
+import * as THREE from '../../../../../vendor/three/build/three.module.js';
+import { high, tau } from '../core/plan.js';
 import { animalBatch, makeBird, makeCat, makeSquirrel } from './animal-models.js';
 
 const {clamp, damp, euclideanModulo, lerp, smoothstep} = THREE.MathUtils;

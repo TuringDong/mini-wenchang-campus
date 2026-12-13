@@ -1,7 +1,7 @@
-import * as THREE from '../../../../vendor/three/build/three.module.js';
-import source from './scene-data.js';
-import { trackPoint } from './layout.js';
-import { groundHeight, toLocal } from './plan.js';
+import * as THREE from '../../../../../vendor/three/build/three.module.js';
+import source from '../core/scene-data.js';
+import { trackPoint } from '../core/layout.js';
+import { groundHeight, toLocal } from '../core/plan.js';
 
 const blend = THREE.MathUtils.lerp;
 export function buildField({ root, fill }) {

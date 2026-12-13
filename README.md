@@ -27,6 +27,6 @@ npm run dev
 | `npm run check` | 运行文昌静态检查、源码卫生检查、地图与服饰配置检查、回归测试及单页构建 |
 | `npm run release` | 从已提交的源码生成 `dist/release/` 静态发布包，包含试玩页、对应源码、许可及 `.nojekyll` |
 
-命令均不推送、不部署。日常 PR 只提交源码、测试和必要文档。分工、分支、合并及发布步骤见[双人协作指南](COLLABORATION.md)。地图入口与手机试玩见 [WENCHANG.md](source/WENCHANG.md)。
+命令均不推送、不部署。日常 PR 只提交源码、测试和必要文档。分工、分支、合并及发布步骤见[三人协作指南](COLLABORATION.md)。地图入口与手机试玩见 [WENCHANG.md](source/WENCHANG.md)。
 
 基于 [Campus Open Suite](https://github.com/chuqidai-dev/campus-open-suite) 和 [OpenStreetMap](https://www.openstreetmap.org/copyright) 数据。保留上游署名、源码和[非商业共享许可](LICENSE.md)。

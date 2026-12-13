@@ -1,0 +1,18 @@
+# 角色占位符，确认账号后替换为有写权限的 @用户名，取消对应路径的注释。
+# /source/packages/map-system/maps/wenchang/buildings/ @A
+# /source/packages/map-system/maps/wenchang/terrain/ @A
+# /source/packages/map-system/maps/wenchang/environment/ @B
+# /source/packages/map-system/maps/wenchang/interiors/ @B
+# /source/packages/map-system/maps/wenchang/gameplay/ @C
+# /source/packages/map-system/maps/wenchang/ui/ @C
+# /source/packages/map-system/maps/wenchang/play.html @C
+# /source/packages/map-system/maps/wenchang/walk.js @C
+# /source/packages/map-system/maps/wenchang/core/ @A @B @C
+# /source/packages/map-system/maps/wenchang/wenchang-world.js @A @B @C
+# /source/packages/map-system/maps/wenchang/wenchang-plan.js @A @B @C
+# /source/packages/map-system/maps/wenchang/manifest.json @A @B @C
+# /source/tests/buildings.test.mjs @A
+# /source/tests/environment.test.mjs @B
+# /source/tests/interiors.test.mjs @B
+# /source/tests/gameplay.test.mjs @C
+# /source/tests/integration.test.mjs @A @B @C

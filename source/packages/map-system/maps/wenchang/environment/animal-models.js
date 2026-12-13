@@ -1,4 +1,4 @@
-import * as THREE from '../../../../vendor/three/build/three.module.js';
+import * as THREE from '../../../../../vendor/three/build/three.module.js';
 
 const cream = '#fff0cf', ink = '#211a22', white = '#fff9ee';
 const sides = [-1, 1];

@@ -1,6 +1,6 @@
-import * as THREE from '../../../../vendor/three/build/three.module.js';
-import { createCampusPixelCanopyGeometry } from '../../../world-kits/src/campus-materials.js';
-import { terrainElevation, tau } from './plan.js';
+import * as THREE from '../../../../../vendor/three/build/three.module.js';
+import { createCampusPixelCanopyGeometry } from '../../../../world-kits/src/campus-materials.js';
+import { terrainElevation, tau } from '../core/plan.js';
 import { randomSource, leafAtlas, barkMap, shadeMap } from './tree-textures.js';
 
 const { Vector3, Color } = THREE;

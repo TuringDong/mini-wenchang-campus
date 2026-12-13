@@ -1,7 +1,7 @@
 // Survey-derived planning data for the workflow tools, in game coordinates.
 // The oblique aerial constrains relative positions, not cadastral boundaries.
-import { blocks, roads } from './layout.js';
-import { mapBuildings, mapPaths, mapPitches, toLocal } from './plan.js';
+import { blocks, roads } from './core/layout.js';
+import { mapBuildings, mapPaths, mapPitches, toLocal } from './core/plan.js';
 
 export const PLAN = {
   meta: {mapName:'曲靖一中 · 文昌校区', sourceDesignPlan:'OSM + oblique aerial estimate'},

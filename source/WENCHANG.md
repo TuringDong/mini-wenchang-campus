@@ -12,13 +12,13 @@
 
 东门上空有两只燕子。紫光楼前两侧的绿化带里有两只猫，橘猫坐在花坛边，黑白猫沿草地散步。两只松鼠在低枝上跳动，走近时会退向树干。
 
-[动物模型](packages/map-system/maps/wenchang/animal-models.js)和[活动路线](packages/map-system/maps/wenchang/wildlife.js)为游览创作，数量和位置不代表实地记录。动物不阻挡通行，进入室内时暂停，回到校园后继续活动。
+[动物模型](packages/map-system/maps/wenchang/environment/animal-models.js)和[活动路线](packages/map-system/maps/wenchang/environment/wildlife.js)为游览创作，数量和位置不代表实地记录。动物不阻挡通行，进入室内时暂停，回到校园后继续活动。
 
 ## 校园绿化
 
 紫光楼前的高树、孔子像旁的白刷树干和红绿色灌木参考[学校引才公告中的文昌校区外景](https://www.sohu.com/a/985578290_121106902)。爨园参考[曲靖市政府刊载的庭院俯拍和正面照片](https://www.qj.gov.cn/html/2020/csmp_0417/83745.html)及[早期校园展播中的博物馆外景](https://www.benjiguiyou.com/news-3631052.html)，在门楼两侧布置横向伸展的枝条，院内用小乔木和低灌木围合步道。不同年份的照片仅用于判断树形和绿化层次，树种、数量、尺寸及单株位置未经现场测量。
 
-[种植位置](packages/map-system/maps/wenchang/trees.js)沿用原测绘点和航拍绿化带，并给导览路线、球场、门洞留出空间。[树木模型](packages/map-system/maps/wenchang/tree-model.js)将渐细分枝、镂空枝叶和树荫分别合批。叶片和树皮由[本地绘图代码](packages/map-system/maps/wenchang/tree-textures.js)生成，离线试玩无需加载实拍照片。
+[种植位置](packages/map-system/maps/wenchang/environment/trees.js)沿用原测绘点和航拍绿化带，并给导览路线、球场、门洞留出空间。[树木模型](packages/map-system/maps/wenchang/environment/tree-model.js)将渐细分枝、镂空枝叶和树荫分别合批。叶片和树皮由[本地绘图代码](packages/map-system/maps/wenchang/environment/tree-textures.js)生成，离线试玩无需加载实拍照片。
 
 ## 室内参观
 
@@ -51,7 +51,7 @@
 
 博物馆参考了[2025 年研学照片](https://qj.wenming.cn/cjwmcsqjzxd/xsdwmsj/202504/t20250418_8886331.html)和[2026 年参观记录](https://hnrb.hunantoday.cn/hnrb_epaper/html/2026-08/01/content_1795754.htm?div=-1)。侧殿外观借用[2024 年馆区照片](https://qjskl.zjw.cn/info-160726.html)中的屋瓦、木格窗和台基特征，具体尺寸、开间及廊道为近似表现。
 
-布局数据见 [layout.js](packages/map-system/maps/wenchang/layout.js)。同一份平面数据用于模型、碰撞和小地图。改动布局后运行下方检查，并实际走一遍受影响的路线。
+布局数据见 [layout.js](packages/map-system/maps/wenchang/core/layout.js)。同一份平面数据用于模型、碰撞和小地图。改动布局后运行下方检查，并实际走一遍受影响的路线。
 
 ## 运行
 

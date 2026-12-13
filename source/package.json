@@ -16,7 +16,7 @@
     "dev": "node apps/demo-campus/server.mjs 8123",
     "build": "node scripts/build-wenchang.mjs",
     "release": "node scripts/build-wenchang.mjs --release",
-    "test": "node --test tests/wenchang.test.mjs",
+    "test": "node --test",
     "check": "node packages/workflow-tools/src/campus_cli.mjs fast-gate --campus=wenchang && npm run hygiene && npm run validate:dropins && npm test && npm run build",
     "verify": "node packages/workflow-tools/src/verify_demo3d.mjs",
     "verify:all": "node packages/workflow-tools/src/verify_demo3d.mjs",

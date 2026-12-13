@@ -1,4 +1,4 @@
-import * as THREE from '../../../../vendor/three/build/three.module.js';
+import * as THREE from '../../../../../vendor/three/build/three.module.js';
 
 // A private sequence keeps the same planting and textures on every visit.
 export function randomSource(seed) {

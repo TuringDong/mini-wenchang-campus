@@ -1,5 +1,5 @@
-import source from './scene-data.js';
-import { circle, high, zShift as statueZ } from './plan.js';
+import source from '../core/scene-data.js';
+import { circle, high, zShift as statueZ } from '../core/plan.js';
 
 export function buildStatue({ walls, footprints, fill }) {
   const stone={wall:'#beb4a3',roof:'#e2d8c5',style:'solid'};

@@ -1,8 +1,8 @@
-import * as THREE from '../../../../vendor/three/build/three.module.js';
-import source from './scene-data.js';
-import { paths, roads, trackPoint } from './layout.js';
+import * as THREE from '../../../../../vendor/three/build/three.module.js';
+import source from '../core/scene-data.js';
+import { paths, roads, trackPoint } from '../core/layout.js';
 import { addCourts } from './sports-courts.js';
-import { bounds, plazaCenter, plazaRadius, circle, high, mapOutline, rectangle, terrainElevation, toLocal } from './plan.js';
+import { bounds, plazaCenter, plazaRadius, circle, high, mapOutline, rectangle, terrainElevation, toLocal } from '../core/plan.js';
 
 const blend = THREE.MathUtils.lerp;
 function addPavingSurface(root, layers, elevation) {

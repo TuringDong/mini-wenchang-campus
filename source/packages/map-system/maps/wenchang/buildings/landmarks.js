@@ -1,4 +1,4 @@
-import {toLocal, terrainElevation, tau} from './plan.js';
+import {toLocal, terrainElevation, tau} from '../core/plan.js';
 
 export function addLandmarks({walls, namePlate, footprints, fill}){
   const solid=(wall,roof=wall)=>({wall,roof,style:'solid'});

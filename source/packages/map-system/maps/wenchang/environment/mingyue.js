@@ -1,5 +1,5 @@
-import { gardenTools } from './garden-tools.js';
-import { tau } from './plan.js';
+import { gardenTools } from '../core/garden-tools.js';
+import { tau } from '../core/plan.js';
 
 export function buildMingyue(tools){
   const {box,post,face,rail,sign}=gardenTools(tools,-128,-17);

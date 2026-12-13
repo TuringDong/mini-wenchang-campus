@@ -1,5 +1,5 @@
-import { courtBanks } from './layout.js';
-import { toLocal, tau } from './plan.js';
+import { courtBanks } from '../core/layout.js';
+import { toLocal, tau } from '../core/plan.js';
 
 // Draw into the shared pavement canvas, including all markings, so the lines
 // remain visible at a distance without coplanar meshes. Interpolate both edges

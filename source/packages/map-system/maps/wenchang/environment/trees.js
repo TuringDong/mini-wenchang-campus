@@ -1,8 +1,8 @@
-import source from './scene-data.js';
-import { museumPoint, toMuseum } from './museum-entrance.js';
-import { groundHeight, high, rectangle, toLocal, mapOutline, mapPaths, mapPitches } from './plan.js';
-import { inside } from './collision.js';
-import { route, tours } from './routes.js';
+import source from '../core/scene-data.js';
+import { museumPoint, toMuseum } from '../core/museum-plan.js';
+import { groundHeight, high, rectangle, toLocal, mapOutline, mapPaths, mapPitches } from '../core/plan.js';
+import { inside } from '../core/collision.js';
+import { route, tours } from '../gameplay/routes.js';
 import { createTreeBatch } from './tree-model.js';
 
 function nearLine(points, x, z, clearance) {

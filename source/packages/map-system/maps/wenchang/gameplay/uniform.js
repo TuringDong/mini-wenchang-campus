@@ -1,5 +1,5 @@
-import { LinearMipmapLinearFilter } from '../../../../vendor/three/build/three.module.js';
-import { SKIN_ATLAS_SIZE, SKIN_TILES } from '../../../avatar-studio/src/pixel-human-skin.js';
+import { LinearMipmapLinearFilter } from '../../../../../vendor/three/build/three.module.js';
+import { SKIN_ATLAS_SIZE, SKIN_TILES } from '../../../../avatar-studio/src/pixel-human-skin.js';
 
 const white = '#f6f6f3', shade = '#d4d9df', fold = '#acb4bf';
 const red = '#d71932', darkRed = '#a51126', ink = '#191a21';

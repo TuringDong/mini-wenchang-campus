@@ -1,10 +1,10 @@
-# 文昌校园双人协作指南
+# 文昌校园三人协作指南
 
 ## 第一次同步
 
 先在仓库根目录执行 `git status --short --branch`。如果以前手动解压过 `source.zip`，请把未跟踪的 `source/` 完整备份到仓库外，确认备份后把旧解压目录移出工作区。已有改动先保存在自己的分支，合并后按文件比对迁移。不要把旧包整份覆盖回来。
 
-等结构调整合入 `main` 后，两个人都从最新主分支开始。下例用正门任务演示。
+三人都从包含目录调整的最新 `main` 开始。下例用正门任务演示。
 
 ```sh
 git switch main
@@ -19,20 +19,25 @@ npm run dev
 
 ## 先认领任务，再动手
 
-下面是推荐分工，双方可以互换。开工前在聊天或 Issue 里写明任务、分支和要改的文件。例如「我今天改正门，在 `map/wenchang/gate` 改 `gate.js`，不动坐标和路线」。
+开工前在 Issue 或群里写明任务、分支和文件，例如「A 在 `map/wenchang/gate` 改 `buildings/gate.js` 的门牌，不动坐标和路线」。以下路径相对 [文昌地图](source/packages/map-system/maps/wenchang/)。
 
-地图文件都在 [source/packages/map-system/maps/wenchang/](source/packages/map-system/maps/wenchang/)。
-
-| 方向 | 负责内容 | 常改文件 |
+| 负责人 | 目录与入口 | 单独验证（在 source/ 下） |
 | --- | --- | --- |
-| A · 场景建模 | 正门、紫光楼入口、活动中心入口、孔子像、田径场设施、博物馆 | `gate.js`、`hall.js`、`activity-center.js`、`statue.js`、`field.js`、`museum-entrance.js` |
-| A · 环境 | 道路标线、铺装、台阶、绿化 | `paving.js`、`trees.js` |
-| B · 游览交互 | 页面、小地图、角色与镜头、摇杆、导览点和路线 | `play.html`、`walk.js`、`touch-controls.js`、`routes.js` |
-| B · 工程维护 | 构建、回归测试、自动检查、整理发布包 | `source/scripts/`、`source/tests/`、仓库根目录的 `.github/workflows/` |
-| 共同确认 | 总装、坐标和高程、碰撞、通用墙体与屋顶、材质合批、底图数据 | `wenchang-world.js`、`plan.js`、`collision.js`、`buildings.js`、`surfaces.js`、`scene-data.js` |
+| A · 建筑与道路 | `buildings/` 的楼体、校门和地标，`terrain/` 的铺装、田径场与球场 | `node --test tests/buildings.test.mjs` |
+| B · 环境与室内 | `environment/` 的植被、动物、广场与亭子，`interiors/` 的房间和材质 | `node --test tests/environment.test.mjs tests/interiors.test.mjs` |
+| C · 交互与系统 | `gameplay/` 的路线、镜头与输入，`ui/` 的标注、小地图与样式，`play.html` 与 `walk.js` | `node --test tests/gameplay.test.mjs` |
+| 共同审查 | `core/` 的坐标、碰撞、高程、合批和共享工具，地图总装、规划、构建及 CI | `npm run check`，含 `tests/integration.test.mjs` |
 
-- 需要改共同文件时，先约定由一个人改，另一个人审。新增地标时，先约定唯一 ID、位置、碰撞范围和镜头，再分别改模型和导览。地标按钮的 `data-stop` 与路线选项的 `value` 要和 `routes.js` 一致。
-- `wenchang-world.js` 保留地图对外接口和装配顺序。建筑轮廓和通用立面分开维护，入口细节放进各自模块。不要手改压缩后的 HTML 或同时重写整份 `scene-data.js`。
+各自维护对应测试。公共文件由一人主改、一人复查。旧分支先合入新版主分支，再按文件名定位新路径，避免在根目录重新创建旧模块。
+
+### 一起新增地标
+
+1. 先写清建筑 ID、导览点 ID、室内 ID、入口坐标系与朝向、碰撞范围和镜头参数。需要新增轮廓或高程时，先合入小范围的 `core/layout.js` 或 `core/plan.js` 修改。不要整份重写 `core/scene-data.js`。
+2. A 在 `buildings/` 增加模型，通过本目录 `index.js` 装配并登记碰撞。B 在 `interiors/visit.js` 的 `rooms` 注册房间，`stop` 指向约定的导览点。景观从 `environment/index.js` 装配。
+3. C 在 `gameplay/routes.js` 配置导览点与路线，在 `play.html` 对齐 `data-stop`、路线选项的 `value` 和 `data-room`。室内按钮与房间注册顺序保持一致。需要同时生效的注册和按钮改动放在同一个集成 PR，模型可先单独合入。
+4. 保留 `wenchang-plan.js`、`wenchang-world.js`、`walk.js` 的入口路径。总装按铺装、建筑、田径场、地标、景观及树木、合批、动物的顺序执行。调整道路或路线也要检查树木避让和落点通行。
+5. 在 [.github/CODEOWNERS](.github/CODEOWNERS) 将角色替换为有写权限的 GitHub 用户名并取消路径行注释，合入主分支后用于自动请求审查。未配置前手动选择审查人。
+
 - 新建或精修场景前阅读 [建图规则](source/AGENTS.md) 和 [建图流程](source/skills/campus-builder/SKILL.md)。现有文昌地图沿用已有几何数据。扩建前要另行准备底图、规划和分区资料。原始照片、私有配置、密钥、数据库、依赖和临时报告不入库。
 
 ## 分支与合并
@@ -42,7 +47,7 @@ npm run dev
 3. 在仓库根目录按文件提交。下面是示例，替换成自己的文件和分支。
 
 ```sh
-git add -- source/packages/map-system/maps/wenchang/gate.js
+git add -- source/packages/map-system/maps/wenchang/buildings/gate.js
 git diff --cached --stat
 git commit -m "fix(wenchang): adjust gate sign placement"
 git push -u origin map/wenchang/gate

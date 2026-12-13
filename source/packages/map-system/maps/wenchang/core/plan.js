@@ -1,5 +1,5 @@
 import { blocks, campus, courtBanks, paths, track } from './layout.js';
-import { museumGroundOffset } from './museum-entrance.js';
+import { museumGroundOffset } from './museum-plan.js';
 
 const worldAngle = -.46;
 const ca = Math.cos(worldAngle), sa = Math.sin(worldAngle);

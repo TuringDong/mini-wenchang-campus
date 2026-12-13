@@ -26,10 +26,13 @@ if (release) {
 }
 
 const badge = await readFile(join(map, 'school-badge.jpg'));
-const template = replaceOnce(
+const withBadge = replaceOnce(
   (await readFile(join(map, 'play.html'), 'utf8')).replaceAll('\r\n', '\n'),
   './school-badge.jpg', 'data:image/jpeg;base64,' + badge.toString('base64')
 );
+const styles = await readFile(join(map, 'ui/styles.css'), 'utf8');
+const template = replaceOnce(withBadge, '<link rel="stylesheet" href="./ui/styles.css">',
+  '<style>\n' + styles + '</style>');
 const result = await build({
   entryPoints: [join(map, 'walk.js')],
   bundle: true, format: 'iife', platform: 'browser', target: 'es2020',

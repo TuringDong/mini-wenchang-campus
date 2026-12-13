@@ -1,4 +1,4 @@
-import { gardenTools } from './garden-tools.js';
+import { gardenTools } from '../core/garden-tools.js';
 
 export function buildSouthGate(tools){
   const {box,post,rail,sign,face}=gardenTools(tools,-116,134);

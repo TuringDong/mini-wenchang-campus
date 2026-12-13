@@ -1,7 +1,7 @@
-import * as THREE from '../../../../vendor/three/build/three.module.js';
-import source from './scene-data.js';
-import { blocks } from './layout.js';
-import { rectangle, tau, terrainElevation, toLocal } from './plan.js';
+import * as THREE from '../../../../../vendor/three/build/three.module.js';
+import source from '../core/scene-data.js';
+import { blocks } from '../core/layout.js';
+import { rectangle, tau, terrainElevation, toLocal } from '../core/plan.js';
 import { buildHallEntrance } from './hall.js';
 import { buildCenterEntrance } from './activity-center.js';
 

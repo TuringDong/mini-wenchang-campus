@@ -1,6 +1,6 @@
-import { southPath } from './layout.js';
-import { toLocal } from './plan.js';
-import { museumCamera, museumPoint } from './museum-entrance.js';
+import { southPath } from '../core/layout.js';
+import { toLocal } from '../core/plan.js';
+import { museumCamera, museumPoint } from '../core/museum-plan.js';
 
 const [southX,southZ]=toLocal(southPath[0]);
 const [libraryX,libraryZ]=toLocal([-116,106]);
