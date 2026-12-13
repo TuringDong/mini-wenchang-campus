@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
 <title>迷你校园 · 曲靖一中文昌校区</title>
 <style>
 :root{color-scheme:light;--paper:#f5f1e6;--surface:#fcf8ed;--ink:#233b31;--muted:#57675a;--line:#d9d6c4;--pine:#365e4e;--terra:#a15d46}
@@ -18,7 +19,11 @@ h1,h2,p{margin:0}h1{font-size:clamp(1.75rem,4.65vw,3.6rem);line-height:1.09;lett
 .location{position:absolute;top:18px;left:18px;max-width:min(305px,60%);background:#f8f3e6ed;box-shadow:0 3px 16px #23382a15;padding:12px 16px 14px;border:1px solid #fff6;border-radius:12px;pointer-events:none}
 .location h2{font-size:1.16rem;letter-spacing:-.035em;line-height:1.35}.location p{color:#4f5b4e;font-size:.81rem;line-height:1.5;margin-top:4px}
 .museum-view .location{padding:8px 12px 9px}
-.is-aerial .location{display:none}
+.is-aerial .location,.is-aerial .map-card{display:none}
+.site-label{position:absolute;transform:translate(-50%,-100%);pointer-events:none;background:#f6faf5eb;color:#214880;font-size:12px;font-weight:600;white-space:nowrap;border-radius:5px;padding:2px 5px;box-shadow:0 1px 4px #1d374c35}
+@media(max-width:600px){.site-label{font-size:10px;padding:1px 2px}}
+#library-label{position:absolute;transform:translate(-50%,-100%);font-family:inherit;font-weight:600;font-size:12px;color:#fff;background:#25483bec;border:1px solid #fff9;border-radius:6px;padding:4px 9px;cursor:pointer;box-shadow:0 2px 5px #112c2740}
+#library-label::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#25483b}
 .map-card{position:absolute;right:17px;bottom:17px;display:grid;width:124px;gap:0;padding:5px;border-radius:12px;background:#f5efe2ec;box-shadow:0 4px 20px #24392f26;pointer-events:none}
 .map-card canvas{width:100%;height:auto;border-radius:8px;display:block}.map-card span{display:block;text-align:center;font-size:10px;letter-spacing:.17em;padding:4px;color:#53685b}
 .hints{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.80rem;color:#4b604f;padding:13px 0 0}.hints kbd{font:600 .75rem system-ui;color:var(--ink);border:1px solid #d4d3c0;padding:2px 5px;border-radius:4px;background:#efe9da}
@@ -62,6 +67,45 @@ footer{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;fo
   .touch-mode .viewport{height:max(235px,65svh)}
   .touch-mode .map-card{width:76px}
 }
+.rooms,.room-panel,.angles{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.rooms{margin-top:16px;padding-bottom:13px;border-bottom:1px solid var(--line)}
+.rooms strong{font-size:.89rem;margin-right:5px}
+.rooms .btn,.angles .btn{font-size:.84rem;min-height:36px;padding:6px 12px}
+.rooms .btn[aria-pressed=true]{background:var(--pine);color:white;border-color:var(--pine)}
+.room-panel{margin-left:auto;font-size:.81rem;color:var(--muted)}
+.room-panel a{color:var(--pine);white-space:nowrap}
+.angles{margin:0 auto 0 0}
+#tune-toggle[aria-expanded=true]{color:white;background:var(--pine);border-color:var(--pine)}
+.finishes{flex:1 0 100%;display:grid;grid-template-columns:auto repeat(4,minmax(100px,1fr)) auto;align-items:center;gap:12px 22px;padding:13px 15px;margin-top:5px;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-size:.82rem}
+.finishes label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px}
+.finishes input{grid-column:1/-1;width:100%;margin:0;height:22px;cursor:pointer;accent-color:var(--pine)}
+.finishes span{color:var(--pine);font-variant-numeric:tabular-nums}
+.finishes button{grid-column:-2}
+.finishes .btn:disabled{color:var(--muted);opacity:.55;cursor:default}
+@media(max-width:900px){
+  .finishes{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px 18px}
+  .finishes button{grid-row:1}
+  .finishes input{height:26px}
+}
+.indoor .location{padding:9px 13px}
+.indoor .location p{display:none}
+#leave-room,#enter-room{position:absolute;top:18px;right:18px;background:#faf6ebed}
+#enter-room{background:#295744eb}
+.indoor .map-card{width:92px}
+[hidden]{display:none!important}
+@media(max-width:640px){
+  .rooms{gap:5px;margin-top:10px;padding-bottom:10px}
+  .rooms strong{width:100%}
+  .rooms .btn,.angles .btn{padding:6px 9px}
+  .room-panel{margin:3px 0 0;gap:5px;width:100%;font-size:.76rem}
+  .angles{gap:4px}
+  .room-panel .btn{padding:6px 8px}
+  #room-info{flex:1 0 65%}
+  .finishes select.btn{font-size:1rem}
+  .indoor .map-card,.touch-mode .viewport .map-card{width:72px;bottom:10px;top:auto}
+  #leave-room,#enter-room{top:10px;right:10px;padding:6px 10px;min-height:36px;font-size:.79rem}
+  .viewport .location{max-width:calc(100% - 123px)}
+}
 </style>
 </head>
 <body>
@@ -71,18 +115,24 @@ footer{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;fo
     <div class="controls" aria-label="导览控制">
       <button class="btn btn-primary" id="tour-button" type="button" aria-pressed="false">沿路线自动走</button>
       <select class="btn" id="tour-route" aria-label="选择自动导览路线">
-        <option value="entry">正门到紫光楼</option>
+        <option value="entry">东门到紫光楼</option>
+        <option value="south">南门经空中连廊到台阶</option>
         <option value="center">台阶到活动中心</option>
         <option value="field">紫光楼到田径场</option>
+        <option value="library">田径场到图书馆</option>
         <option value="heritage">田径场到博物馆</option>
       </select>
+      <button class="btn" id="south-view" type="button" aria-pressed="false">南侧鸟瞰</button>
       <button class="btn" id="aerial-button" type="button" aria-pressed="false">全校鸟瞰</button>
     </div>
   </header>
   <section class="viewport" aria-label="迷你校园游览">
     <p class="loading">正在载入文昌校区…</p>
-    <aside class="location" aria-label="当前位置"><h2 id="stage-name">建设路正门</h2><p id="stage-text">从校名墙和门房之间进入校园。</p></aside>
+    <button type="button" id="library-label" aria-label="跳转到图书馆" hidden>图书馆</button>
+    <aside class="location" aria-label="当前位置"><h2 id="stage-name">东门</h2><p id="stage-text">从校名墙和门房之间进入校园。</p></aside>
     <div class="map-card"><canvas id="minimap" width="132" height="147" aria-label="校园位置和所选路线略图"></canvas><span>校园路线</span></div>
+    <button type="button" id="enter-room" class="btn btn-primary" hidden></button>
+    <button type="button" id="leave-room" class="btn" hidden>返回校园</button>
     <div class="touch-controls" role="group" aria-label="触屏移动">
       <div class="walk-stick" id="walk-stick" role="img" aria-label="移动摇杆，拖向要走的方向">
         <span class="stick-knob" aria-hidden="true"></span>
@@ -90,13 +140,45 @@ footer{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;fo
       <button type="button" class="touch-run" id="touch-run" aria-label="快跑" aria-pressed="false">跑</button>
     </div>
   </section>
+  <section class="rooms" aria-label="室内参观">
+    <strong>室内参观</strong>
+    <button type="button" class="btn" data-room="lecture">北侧阶梯教室</button>
+    <button type="button" class="btn" data-room="rixin">日新楼教室</button>
+    <button type="button" class="btn" data-room="ziguang">紫光楼教室</button>
+    <button type="button" class="btn" data-room="dryer">宿舍活动室</button>
+    <button type="button" class="btn" data-room="dining">食堂一层</button>
+    <button type="button" class="btn" data-room="cuan">爨宝子碑展室</button>
+    <button type="button" class="btn" data-room="alliance">会盟碑亭</button>
+    <div class="room-panel" hidden>
+      <div class="angles" role="group" aria-label="切换观察位置"></div>
+      <button type="button" class="btn" id="tune-toggle" aria-expanded="false" aria-controls="finishes">调材质</button>
+      <span id="room-info"></span>
+      <a id="room-source" target="_blank" rel="noopener">看原始资料 ↗</a>
+    </div>
+    <div class="finishes" id="finishes" role="group" aria-label="调整当前空间的材质" hidden>
+      <select class="btn" aria-label="选择材质"></select>
+      <label>亮度<span aria-hidden="true"></span><input type="range" name="brightness" min="35" max="175"></label>
+      <label>粗糙度<span aria-hidden="true"></span><input type="range" name="roughness" min="5" max="100"></label>
+      <label>金属度<span aria-hidden="true"></span><input type="range" name="metalness" min="0" max="100"></label>
+      <label>凹凸强度<span aria-hidden="true"></span><input type="range" name="relief" min="0" max="200"></label>
+      <label>不透明度<span aria-hidden="true"></span><input type="range" name="opacity" min="0" max="60"></label>
+      <button type="button" class="btn">还原此材质</button>
+    </div>
+  </section>
   <nav class="route" aria-label="跳转到地标">
-    <button class="stop" type="button" data-stop="gate" aria-current="location">建设路正门</button>
+    <button class="stop" type="button" data-stop="gate" aria-current="location">东门</button>
+    <button class="stop" type="button" data-stop="south">南门</button>
     <button class="stop" type="button" data-stop="stairs">入口台阶</button>
     <button class="stop" type="button" data-stop="statue">孔子像</button>
     <button class="stop" type="button" data-stop="hall">紫光楼</button>
+    <button class="stop" type="button" data-stop="rixin">日新楼</button>
+    <button class="stop" type="button" data-stop="dorm">宿舍</button>
+    <button class="stop" type="button" data-stop="canteen">食堂</button>
     <button class="stop" type="button" data-stop="center">紫薇花活动中心</button>
     <button class="stop" type="button" data-stop="field">田径场</button>
+    <button class="stop" type="button" data-stop="mingyue">明月亭</button>
+    <button class="stop" type="button" data-stop="plaza">下沉广场</button>
+    <button class="stop" type="button" data-stop="library">图书馆</button>
     <button class="stop" type="button" data-stop="heritage">爨文化博物馆</button>
   </nav>
   <p class="hints keyboard-hints"><kbd>WASD</kbd><span>移动</span><kbd>Shift</kbd><span>快跑</span><span>拖动视角 · 滚轮缩放</span></p>
@@ -105,6 +187,7 @@ footer{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;fo
     <p><a href="https://github.com/chuqidai-dev/campus-open-suite" target="_blank" rel="noopener">Campus Open Suite Contributors</a> · 文昌校区地图与试玩模式为本次制作 · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 贡献者</a><!-- release-links --></p>
   </footer>
 </main>
+<img id="school-badge" hidden alt="" src="./school-badge.jpg">
 <script type="module" src="./walk.js"></script>
 </body>
 </html>
