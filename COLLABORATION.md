@@ -23,9 +23,9 @@ npm run dev
 
 | 负责人 | 目录与入口 | 单独验证（在 source/ 下） |
 | --- | --- | --- |
-| A · 建筑与道路 | `buildings/` 的楼体、校门和地标，`terrain/` 的铺装、田径场与球场 | `node --test tests/buildings.test.mjs` |
-| B · 环境与室内 | `environment/` 的植被、动物、广场与亭子，`interiors/` 的房间和材质 | `node --test tests/environment.test.mjs tests/interiors.test.mjs` |
-| C · 交互与系统 | `gameplay/` 的路线、镜头与输入，`ui/` 的标注、小地图与样式，`play.html` 与 `walk.js` | `node --test tests/gameplay.test.mjs` |
+| A · 建筑与道路（@Antepluvial） | `buildings/` 的楼体、校门和地标，`terrain/` 的铺装、田径场与球场 | `node --test tests/buildings.test.mjs` |
+| B · 环境与室内（@taoyuchen74） | `environment/` 的植被、动物、广场与亭子，`interiors/` 的房间和材质 | `node --test tests/environment.test.mjs tests/interiors.test.mjs` |
+| C · 交互与系统（@TuringDong） | `gameplay/` 的路线、镜头与输入，`ui/` 的标注、小地图与样式，`play.html` 与 `walk.js` | `node --test tests/gameplay.test.mjs` |
 | 共同审查 | `core/` 的坐标、碰撞、高程、合批和共享工具，地图总装、规划、构建及 CI | `npm run check`，含 `tests/integration.test.mjs` |
 
 各自维护对应测试。公共文件由一人主改、一人复查。旧分支先合入新版主分支，再按文件名定位新路径，避免在根目录重新创建旧模块。
@@ -36,7 +36,7 @@ npm run dev
 2. A 在 `buildings/` 增加模型，通过本目录 `index.js` 装配并登记碰撞。B 在 `interiors/visit.js` 的 `rooms` 注册房间，`stop` 指向约定的导览点。景观从 `environment/index.js` 装配。
 3. C 在 `gameplay/routes.js` 配置导览点与路线，在 `play.html` 对齐 `data-stop`、路线选项的 `value` 和 `data-room`。室内按钮与房间注册顺序保持一致。需要同时生效的注册和按钮改动放在同一个集成 PR，模型可先单独合入。
 4. 保留 `wenchang-plan.js`、`wenchang-world.js`、`walk.js` 的入口路径。总装按铺装、建筑、田径场、地标、景观及树木、合批、动物的顺序执行。调整道路或路线也要检查树木避让和落点通行。
-5. 在 [.github/CODEOWNERS](.github/CODEOWNERS) 将角色替换为有写权限的 GitHub 用户名并取消路径行注释，合入主分支后用于自动请求审查。未配置前手动选择审查人。
+5. [.github/CODEOWNERS](.github/CODEOWNERS) 合入主分支后，GitHub 会在非草稿 PR 中按文件请求负责人审查。若作者本人是唯一负责人，手动选择另一位成员复查。公共模块只需至少一位其他成员审查。
 
 - 新建或精修场景前阅读 [建图规则](source/AGENTS.md) 和 [建图流程](source/skills/campus-builder/SKILL.md)。现有文昌地图沿用已有几何数据。扩建前要另行准备底图、规划和分区资料。原始照片、私有配置、密钥、数据库、依赖和临时报告不入库。
 

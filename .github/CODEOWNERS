@@ -1,18 +1,21 @@
-# 角色占位符，确认账号后替换为有写权限的 @用户名，取消对应路径的注释。
-# /source/packages/map-system/maps/wenchang/buildings/ @A
-# /source/packages/map-system/maps/wenchang/terrain/ @A
-# /source/packages/map-system/maps/wenchang/environment/ @B
-# /source/packages/map-system/maps/wenchang/interiors/ @B
-# /source/packages/map-system/maps/wenchang/gameplay/ @C
-# /source/packages/map-system/maps/wenchang/ui/ @C
-# /source/packages/map-system/maps/wenchang/play.html @C
-# /source/packages/map-system/maps/wenchang/walk.js @C
-# /source/packages/map-system/maps/wenchang/core/ @A @B @C
-# /source/packages/map-system/maps/wenchang/wenchang-world.js @A @B @C
-# /source/packages/map-system/maps/wenchang/wenchang-plan.js @A @B @C
-# /source/packages/map-system/maps/wenchang/manifest.json @A @B @C
-# /source/tests/buildings.test.mjs @A
-# /source/tests/environment.test.mjs @B
-# /source/tests/interiors.test.mjs @B
-# /source/tests/gameplay.test.mjs @C
-# /source/tests/integration.test.mjs @A @B @C
+# A 建筑道路 · B 环境室内 · C 交互系统
+/source/packages/map-system/maps/wenchang/buildings/ @Antepluvial
+/source/packages/map-system/maps/wenchang/terrain/ @Antepluvial
+/source/packages/map-system/maps/wenchang/environment/ @taoyuchen74
+/source/packages/map-system/maps/wenchang/interiors/ @taoyuchen74
+/source/packages/map-system/maps/wenchang/gameplay/ @TuringDong
+/source/packages/map-system/maps/wenchang/ui/ @TuringDong
+/source/packages/map-system/maps/wenchang/play.html @TuringDong
+/source/packages/map-system/maps/wenchang/walk.js @TuringDong
+/source/packages/map-system/maps/wenchang/core/ @Antepluvial @taoyuchen74 @TuringDong
+/source/packages/map-system/maps/wenchang/wenchang-world.js @Antepluvial @taoyuchen74 @TuringDong
+/source/packages/map-system/maps/wenchang/wenchang-plan.js @Antepluvial @taoyuchen74 @TuringDong
+/source/packages/map-system/maps/wenchang/manifest.json @Antepluvial @taoyuchen74 @TuringDong
+/source/tests/buildings.test.mjs @Antepluvial
+/source/tests/environment.test.mjs @taoyuchen74
+/source/tests/interiors.test.mjs @taoyuchen74
+/source/tests/gameplay.test.mjs @TuringDong
+/source/tests/integration.test.mjs @Antepluvial @taoyuchen74 @TuringDong
+/source/tests/helpers.mjs @Antepluvial @taoyuchen74 @TuringDong
+/source/scripts/ @TuringDong
+/.github/ @Antepluvial @taoyuchen74 @TuringDong
