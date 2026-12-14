@@ -50,3 +50,15 @@ test('田径场两小门、两角大门与艺术楼敞开段均可通行，北�
     assert.ok(world.isObstructed(...map.toLocal(p),.55),String(p));
   }
 });
+
+test('两座校门的门洞保持畅通，收拢门体和南门外柱阻挡穿行', () => {
+  for(const x of [-1,0,1]){
+    checkSegments([[x,79],[x,68]],(u,v)=>world.isBlocked(u,v),'东门');
+    checkSegments([136,130].map(v=>map.toLocal([-116+x,v])),
+      (u,v)=>world.isBlocked(u,v),'南门');
+  }
+  for(const point of [[-7.6,73],[6.99,73],map.toLocal([-105.06,133.6]),
+    map.toLocal([-106.53,133.56])]){
+    assert.ok(world.isObstructed(...point,.05),String(point));
+  }
+});
