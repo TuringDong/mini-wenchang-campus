@@ -1,3 +1,4 @@
+import { standSite } from '../core/stand-plan.js';
 import * as THREE from '../../../../../vendor/three/build/three.module.js';
 import source from '../core/scene-data.js';
 import { paths, roads, trackPoint } from '../core/layout.js';
@@ -111,6 +112,9 @@ export function buildPaving({ root, floor, box, walls }) {
     lane(path,6.2,'#bfbeb1',.034);
     lane(path,4.9,'#858a89',.039);
   }
+  // Blue apron meets the track underneath its surveyed outer edge.
+  pavingLayers.push({path:[standSite(-14,3.9),standSite(14,3.9),[-58,-5],[-60.3,-33]].map(toLocal),
+    color:'#59678b',order:.041});
   // Preserve the surveyed running lanes and football markings.
   // The original export interleaved these with obsolete roads and court pads.
   const track=source.ground.slice(77,86);
