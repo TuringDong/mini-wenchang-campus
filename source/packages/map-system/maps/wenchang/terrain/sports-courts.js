@@ -6,14 +6,14 @@ import { toLocal, tau } from '../core/plan.js';
 // to follow the trapezoidal sites alongside the two classroom wings.
 export function addCourts(layers) {
   const lerp = (a,b,t) => a.map((x,i)=>x+(b[i]-x)*t);
-  for (const {id,ring,count,orange} of courtBanks) {
+  for (const {id,ring,count,orange,longitudinal} of courtBanks) {
     const [a,b,c,d] = ring.map(toLocal);
     const bank = (s,t) => lerp(lerp(a,b,s),lerp(d,c,s),t);
-    layers.push({path:[a,b,c,d],color:id==='front'?'#346cb2':'#4f8fa9',order:.12});
+    layers.push({path:[a,b,c,d],color:longitudinal?'#346cb2':'#4f8fa9',order:.12});
     for (let i=0; i<count; i++) {
       const south=id==='north-garden';
       const warm=orange.includes(i);
-      const point = id==='front'
+      const point = longitudinal
         ? (x,y) => bank((i+.5+y*.94)/count,.5+x*.91)
         : (x,y) => bank((i+.5+x*.92)/count,.5+y*.90);
       const rect = (l,t,r,bottom) => [point(l,t),point(r,t),point(r,bottom),point(l,bottom)];

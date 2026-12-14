@@ -7,8 +7,8 @@ const survey = source.data.buildings;
 const models = new Map(source.objects.filter(o=>o.occupies && o.type==='solid')
   .map(o=>[JSON.stringify(o.ring),o]));
 export const campus = [
-  [181,142], [116,144], [-116,139], ...source.data.campus.slice(3,13),
-  [49,-118], [73,-96], [92,-79], [129,-42], [144,-28], [164,-4], [181,7]
+  [202,142], [116,144], [-116,139], ...source.data.campus.slice(3,13),
+  [49,-118], [73,-96], [92,-79], [129,-42], [144,-28], [164,-4], [182,7],[202,30]
 ];
 
 // Each record references one existing building. The illustration, footprint and
@@ -20,7 +20,7 @@ export const blocks = [
     ring:[[-37,-26],[-39,-66],[-9,-68],[-8,-81],[15,-82],[17,-35],[7,-29],[7,-24]]},
   {id:'hall', index:4, name:'紫光楼',height:20.5,ring:[[20.8,-8.5],[41.8,-11.8],[51.3,46],[30,49]]},
   {id:'courtyard', index:7, name:'爨文化博物馆',height:5.8,style:'heritage',roofType:'tile',roof:'#ca8036',wall:'#a44632'},
-  {id:'west-wing', index:12, name:'球场旁小楼',height:10.8,style:'school',wall:'#9d5842',roof:'#ebe7dd'},
+  {id:'west-wing', index:12, name:'逸夫楼',height:10.8,style:'school',wall:'#9d5842',roof:'#ebe7dd'},
   {id:'center', index:14, name:'紫薇花活动中心'},
   {id:'annex', index:15, name:'活动中心后楼',height:7.3,roof:'#f2eee7'},
   {id:'library', index:16, name:'图书馆', height:19, wall:'#9f6256', roof:'#e2e6e4', style:'school'},
@@ -45,7 +45,9 @@ function wing(id,name,ring,height,wall,style='school'){
 blocks.push(
   wing('hall-side','紫光楼侧翼',[[25,59],[94,49],[98,73],[29,84]],20.5,'#a4503f'),
   wing('toilet','公共厕所',[[-152,-30],[-139,-30],[-139,1],[-152,1]],7.3,'#fafaf6','plain'),
-  wing('old-dorm','老宿舍',[[99,135],[177,132],[177,141],[99,143]],18.25,'#9e5e4b')
+  wing('old-dorm','老宿舍',[[116,134],[177,132],[177,141],[116,143]],18.25,'#9e5e4b'),
+  wing('residence','灰色住宅楼',[[-77,-97],[-54,-97],[-54,-86],[-77,-86]],14.6,'#999993','plain'),
+  wing('shops','沿街商铺',[[193,30],[201,32],[201,123],[193,123]],3.8,'#dbd3bb','plain')
 );
 export const southPath=[[-116,136],[-116,106],[-115,86],[-114,71],[-79,69],[-49,66],
   [-42,56],[-20,55],[22,54],[51,50],[82,45],[103,42]];
@@ -53,8 +55,10 @@ export const southPath=[[-116,136],[-116,106],[-115,86],[-114,71],[-79,69],[-49,
 export const courtBanks = [
   // Corners follow the two long edges of each bank. One row per court.
   {id:'north-garden', ring:[[-17,105],[87,108],[87,133],[-17,132]], count:6, orange:[3]},
-  {id:'east', ring:[[22,-22],[76,-31],[74,-61],[20,-57]], count:3, orange:[1,2]},
-  {id:'front', ring:[[155,127],[155,10],[178,10],[178,127]], count:3, orange:[]}
+  {id:'east', ring:[[24,-24],[75,-33],[73,-60],[23,-57]], count:4, orange:[1,2,3]},
+  {id:'front', ring:[[157,123],[150,15],[165,15],[172,123]], count:3, orange:[], longitudinal:true},
+  {id:'front-middle',ring:[[173,107],[168,31],[180,31],[185,107]],count:2,orange:[],longitudinal:true},
+  {id:'front-volley',ring:[[186,94],[182,44],[191,44],[191,94]],count:2,orange:[0,1],longitudinal:true}
 ];
 
 // Keep the football pitch, goals and flags. Fit the track outside it without
@@ -64,21 +68,21 @@ export function trackPoint([u,v]) {
 }
 export const track = source.ground[77].ring.map(trackPoint);
 export const roads = [
-  {name:'北园路',width:10,pts:[[-182,143],[-162,143],[-20,145],[95,152],[217,152]]},
+  {name:'文昌街',width:10,pts:[[-182,143],[-162,143],[-20,145],[95,152],[217,152]]},
   {name:'建设路',width:12,pts:[[-154,-160],[20,-151],[53,-128],[96,-89],[134,-51],[157,-27],[189,2],[226,48]]}
 ];
 export const paths = [
   // Cross campus at the head of the steps, with access to each court bank.
   [[91,-44],[95,-19],[101,-3],[102,22],[103,48],[102,80],[100,99],[94,131]],
   [[139,-14],[142,4],[137,33],[133,57],[109,59],[102,59]],
-  [[132,57],[151,55],[152,74],[153,100],[153,128]],
+  [[132,57],[149,55],[151,74],[153,100],[153,128]],
   // Links around the two sides of the main hall to the sunken plaza.
   [[96,-24],[81,-26],[49,-20],[18,-15],[0,-12],[-24,-14],[-43,-16]],
   southPath,
   [[-44,-83],[-43,-65],[-43,-40],[-42,-17],[-42,10],[-42,43],[-49,66],[-49,88],[-48,128]],
   [[-42,10],[-27,14],[-22,25]],
-  [[-43,-65],[-56,-68],[-69,-78],[-97,-81],[-127,-85]],
-  [[-42,43],[-60,41],[-80,44],[-104,43],[-122,35],[-130,20],[-133,-12]],
+  [[-43,-65],[-56,-68],[-69,-78],[-97,-82.5],[-127,-85]],
+  [[-42,43],[-60,42],[-72,43],[-79,46.5],[-91,45.5],[-94,44.7],[-96,44.6],[-104,44],[-122,35],[-130,20],[-133,-12]],
   // Outer lanes behind the gym and the running track.
   [[-44,-83],[0,-89],[20,-86]],
   [[-133,-12],[-133,-44],[-153,-46]],

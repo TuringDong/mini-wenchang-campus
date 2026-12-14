@@ -21,7 +21,7 @@ test('航拍方向与图书馆、田径场和两侧球场的相对位置一致',
   assert.ok(field[1]<hall[1] && west[0]<hall[0] && hall[0]<east[0]);
   assert.ok(front[1]>building('center')[1]);
   assert.equal(map.tours.library.end,'library');
-  assert.deepEqual(courtBanks.map(b=>b.count),[6,3,3]);
+  assert.deepEqual(courtBanks.map(b=>b.count),[6,4,3,2,2]);
 });
 
 test('跑道和球场边线位于可通行区域，校园道路与建筑留有净距', () => {
@@ -30,5 +30,23 @@ test('跑道和球场边线位于可通行区域，校园道路与建筑留有�
   }
   for(const path of mapPaths){
     checkSegments(path,(x,z)=>world.isObstructed(x,z,2.45),'walkway');
+  }
+});
+
+test('核对表中的篮排球顺序、逸夫楼设施、住宅和商铺', () => {
+  assert.deepEqual(courtBanks.map(b=>b.orange),[[3],[1,2,3],[],[],[0,1]]);
+  assert.equal(blocks.find(b=>b.id==='west-wing').name,'逸夫楼');
+  for(const p of [[91,116],[2.4,72],[-64,-90],[197,90]]){
+    assert.ok(world.isObstructed(...map.toLocal(p)),String(p));
+  }
+});
+
+test('田径场两小门、两角大门与艺术楼敞开段均可通行，北墙和球场围网阻挡穿越', () => {
+  for(const segment of [
+    [[-63,-37],[-54,-37]],[[-61,-2],[-54,-2]],
+    [[-66,27],[-57,29]],[[-109,24],[-120,25]],[[-119,-54],[-127,-54]]
+  ]) checkSegments(segment.map(map.toLocal),world.isBlocked,'场门');
+  for(const p of [[-91,-79],[57,-29.2],[48,-59.3]]){
+    assert.ok(world.isObstructed(...map.toLocal(p),.55),String(p));
   }
 });

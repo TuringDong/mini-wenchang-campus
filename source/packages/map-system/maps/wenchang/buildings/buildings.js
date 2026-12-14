@@ -93,6 +93,15 @@ export function createBuildingTools({ root, fill, footprints }) {
         }
         continue;
       }
+      if(model.id==='shops' && length>60){
+        for(let k=0;k<10;k++){
+          const start=k/10;
+          panel(start+.006,.02,start+.094,.74,'#40585d',.04);
+          panel(start+.043,.02,start+.046,.74,'#bcccc8',.06);
+          panel(start+.002,.76,start+.098,.95,['#426d6a','#9f503d','#516b84'][k%3],.05);
+        }
+        continue;
+      }
       if(model.id==='library' && i===4){
         const sign=point(.5,.22,.095);
         const yaw=Math.atan2((b[1]-a[1])*winding,-(b[0]-a[0])*winding);
