@@ -38,5 +38,9 @@ export function createTour({ player, tourButton, tourSelect, status, jumpTo, fac
     }
     player.setMoveGoal(...currentTour.points[guide]);
   }
-  return { stopTour, toggleTour, updateTour, isGuiding:()=>guide>=0 };
+  function remainingTour(){
+    if(guide<0)return null;
+    return [player.position,...currentTour.points.slice(guide).map(([x,z])=>({x,z}))];
+  }
+  return { stopTour, toggleTour, updateTour, remainingTour, isGuiding:()=>guide>=0 };
 }

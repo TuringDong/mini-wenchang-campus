@@ -31,7 +31,9 @@ const withBadge = replaceOnce(
   './school-badge.jpg', 'data:image/jpeg;base64,' + badge.toString('base64')
 );
 const styles = await readFile(join(map, 'ui/styles.css'), 'utf8');
-const template = replaceOnce(withBadge, '<link rel="stylesheet" href="./ui/styles.css">',
+const withMap = replaceOnce(withBadge, '<link rel="stylesheet" href="./map/atlas.css">',
+  '<style>\n' + await readFile(join(map, 'map/atlas.css'), 'utf8') + '</style>');
+const template = replaceOnce(withMap, '<link rel="stylesheet" href="./ui/styles.css">',
   '<style>\n' + styles + '</style>');
 const result = await build({
   entryPoints: [join(map, 'walk.js')],

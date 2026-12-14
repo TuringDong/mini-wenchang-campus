@@ -45,6 +45,14 @@ export function createCameraUpdater({ camera, movementCamera, scene, world, play
         }
       }
     }
+    // Descend vertically over the destination, using the already clipped
+    // camera position to avoid sweeping through a neighbouring building.
+    if(view.landing>0){
+      const t=view.landing*view.landing;
+      desiredCamera.y+=t*105;
+      desiredCamera.x+=(target.x-desiredCamera.x)*t*.85;
+      desiredCamera.z+=(target.z-desiredCamera.z)*t*.85;
+    }
     const smoothing=!reset?1-Math.exp(-dt*13):1;
     camera.position.lerp(desiredCamera,smoothing);
     cameraTarget.lerp(target,smoothing);
