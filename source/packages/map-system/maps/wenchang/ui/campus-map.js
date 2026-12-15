@@ -1,5 +1,5 @@
 import { route } from '../gameplay/routes.js';
-import { drawMiniMap, mapProjection } from './minimap.js';
+import { campusMapPadding, drawMiniMap, mapProjection } from './minimap.js';
 
 const groups = {
   teaching: ['教学', { hall: ['主楼','阶梯教室'], rixin: ['教室','日新'], art: ['艺术教室'], library: ['借书','阅览室'] }],
@@ -34,7 +34,7 @@ export function bindCampusMap(dialog,trigger,{snapshot,beforeOpen,jumpTo}){
   const go=dialog.querySelector('.campus-map-go');
   const canvas=dialog.querySelector('canvas');
   const ctx=canvas.getContext('2d');
-  const project=mapProjection(canvas.width,canvas.height,37);
+  const project=mapProjection(canvas.width,canvas.height,campusMapPadding(true));
   const markers=new Map();
   let category='all', selected=null;
 

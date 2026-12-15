@@ -141,3 +141,16 @@ button.map-card:focus-visible,#campus-map :is(button,input):focus-visible{outlin
   .campus-map-result{min-height:44px}
   .campus-map-pin{width:22px;height:22px}
 }
+
+/* Give the aerial illustration enough pixels for readable building names. */
+.viewport:not(.indoor) .map-card{width:146px;padding:5px;background:#f8f1e4f5;border-color:#fff9ebdb}
+.campus-map-board{box-shadow:inset 0 0 0 1px #a39d7b66}
+.campus-map-pin::before{inset:8px;background:#a35f49}
+.campus-map-pin[aria-pressed=true]::before{inset:4px;background:#b54d32}
+@media(max-width:640px){
+  .touch-mode .viewport:not(.indoor) .map-card{width:123px;right:8px;bottom:8px}
+  .campus-map-board{width:min(100%,380px,45dvh)}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .touch-mode .viewport:not(.indoor) .map-card{width:112px}
+}
