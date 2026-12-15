@@ -3,6 +3,7 @@ import { toLocal, aerialHeading as initialHeading } from './core/plan.js';
 import { createCameraUpdater } from './gameplay/camera.js';
 import { createTour, nearestStop } from './gameplay/navigation.js';
 import { drawMiniMap } from './ui/minimap.js';
+import { bindCampusMap } from './ui/campus-map.js';
 import { createLabels } from './ui/hud.js';
 import { PlayerController } from '../../../avatar-studio/src/character.js';
 import { buildWenchangWorld, route } from './wenchang-world.js';
@@ -95,6 +96,7 @@ const enterRoom=document.querySelector('#enter-room');
 const leaveRoom=document.querySelector('#leave-room');
 const roomPanel=document.querySelector('.room-panel');
 const mapLabel=document.querySelector('.map-card span');
+const mapDialog=document.querySelector('#campus-map');
 const angles=document.querySelector('.angles');
 const finishes=finishControls(document.querySelector('#tune-toggle'),document.querySelector('#finishes'));
 let visit=null, joystick=[0,0,0,false];
@@ -112,6 +114,7 @@ function openRoom(entry){
   enterRoom.hidden=true;
   leaveRoom.hidden=roomPanel.hidden=false;
   mapLabel.textContent='位置示意';
+  mapLabel.parentElement.disabled=true;
   map.setAttribute('aria-label','室内位置与朝向');
   stageName.textContent=entry.name;
   document.querySelector('#room-info').textContent=entry.info;
@@ -136,7 +139,8 @@ function exitRoom(){
   finishes.unbind();
   roomPanel.hidden=leaveRoom.hidden=true;
   viewport.classList.remove('indoor');
-  mapLabel.textContent='校园路线';
+  mapLabel.textContent='校园地图';
+  mapLabel.parentElement.disabled=false;
   map.setAttribute('aria-label','校园位置和所选路线略图');
   roomButtons.forEach(b=>b.setAttribute('aria-pressed','false'));
   activeStop=null;
@@ -213,7 +217,7 @@ function clearKeys(){
   resetLook();
 }
 window.addEventListener('keydown',event=>{
-  if(event.ctrlKey||event.altKey||event.metaKey)return;
+  if(mapDialog.open||event.ctrlKey||event.altKey||event.metaKey)return;
   if(event.code==='Escape'&&visit){exitRoom();return;}
   if(event.target?.matches('select')||(event.target?.matches('input')&&event.code.startsWith('Arrow')))return;
   if(movement.has(event.code)){
@@ -242,6 +246,11 @@ const resetLook=bindViewGestures(renderer.domElement,{
     else distance=clamp(distance*factor,4.6,25);
   }
 });
+bindCampusMap(mapDialog, document.querySelector('#open-campus-map'), {
+  snapshot: () => ({ position: player.position, facing: player.facingYaw, tourId: tourSelect.value }),
+  beforeOpen: clearKeys,
+  jumpTo,
+});
 window.addEventListener('blur',clearKeys);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearKeys();});
 touchMedia.addEventListener('change',()=>{clearKeys();resize();});
@@ -258,6 +267,7 @@ let lastFrame=performance.now(),nextMap=0;
 function animate(now){
   const dt=clamp((now-lastFrame)/1000,.001,.16);
   lastFrame=now;
+  if(mapDialog.open){requestAnimationFrame(animate);return;}
   const steps=Math.ceil(dt/.028);
   if(visit){
     for(let i=0;i<steps;i++)visit.step(dt/steps,keys,joystick,camera.aspect);
@@ -274,7 +284,7 @@ function animate(now){
   world.update(dt,now*.001,player.position);
   updateCamera(dt);
   updateStop();
-  if(now>=nextMap){drawMiniMap(mapCtx,player.position,tourSelect.value);nextMap=now+50;}
+  if(now>=nextMap){drawMiniMap(mapCtx,player.position,tourSelect.value,{ facing: player.facingYaw });nextMap=now+50;}
   renderer.render(scene,camera);
   requestAnimationFrame(animate);
 }
