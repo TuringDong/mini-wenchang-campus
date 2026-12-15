@@ -1,7 +1,7 @@
 import { standSite } from '../core/stand-plan.js';
 import * as THREE from '../../../../../vendor/three/build/three.module.js';
 import source from '../core/scene-data.js';
-import { paths, roads, trackPoint } from '../core/layout.js';
+import { paths, roads, trackPoint, walkwayWidths } from '../core/layout.js';
 import { addCourts } from './sports-courts.js';
 import { bounds, plazaCenter, plazaRadius, circle, high, mapOutline, rectangle, terrainElevation, toLocal } from '../core/plan.js';
 
@@ -109,8 +109,9 @@ export function buildPaving({ root, floor, box, walls }) {
     lane(pts,.32,'#dbdbc9',.03);
   }
   for(const path of paths) {
-    lane(path,6.2,'#bfbeb1',.034);
-    lane(path,4.9,'#858a89',.039);
+    const { pavement, total } = walkwayWidths(path);
+    lane(path,total,'#bfbeb1',.034);
+    lane(path,pavement,'#858a89',.039);
   }
   // Blue apron meets the track underneath its surveyed outer edge.
   pavingLayers.push({path:[standSite(-14,3.9),standSite(14,3.9),[-58,-5],[-60.3,-33]].map(toLocal),
