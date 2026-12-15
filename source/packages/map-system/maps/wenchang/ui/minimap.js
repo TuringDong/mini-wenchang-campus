@@ -28,7 +28,7 @@ const labels=labelsByBuilding.map(([id,name,short=name])=>{
   return {name,short,x,z};
 });
 const trackCenter=toLocal([-89,-17]);
-labels.push({name:'田径场',short:'田径场',x:trackCenter[0],z:trackCenter[1]});
+labels.unshift({name:'田径场',short:'田径场',x:trackCenter[0],z:trackCenter[1]});
 for(const id of ['stand','mingyue','plaza','gate','south']){
   const place=route.find(stop=>stop.id===id);
   labels.push({...place,short:place.name});
@@ -62,7 +62,7 @@ const intersects=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 
 function drawLabels(ctx,project,position,expanded){
   const {width,height}=ctx.canvas;
-  const size=expanded?22:20;
+  const size=22;
   const spacing=expanded?4:3;
   const [px,py]=project(position.x,position.z);
   const boxes=[{x:px-14,y:py-14,w:28,h:28},{x:width-57,y:0,w:57,h:61}];
@@ -82,7 +82,7 @@ function drawLabels(ctx,project,position,expanded){
     const w=ctx.measureText(label).width+12,h=size+8;
     const [x,y]=project(place.x,place.z);
     const offsets=[[0,-h*.95],[0,h*.95],[-w/2-14,0],[w/2+14,0],
-      [-w/3,-h*1.6],[w/3,-h*1.6],[-w/3,h*1.6],[w/3,h*1.6],[0,-h*2.14],[0,h*2.14],[0,0]];
+      [-w/3,-h*1.6],[w/3,-h*1.6],[-w/3,h*1.6],[w/3,h*1.6],[0,-h*2.14],[0,h*2.14],[-w/2-18,-h*1.5],[w/2+18,h*1.5],[0,0]];
     const box=offsets.map(([dx,dy])=>({
       x:Math.max(5,Math.min(width-w-5,x+dx-w/2)),
       y:Math.max(5,Math.min(height-h-5,y+dy-h/2)),w,h,
