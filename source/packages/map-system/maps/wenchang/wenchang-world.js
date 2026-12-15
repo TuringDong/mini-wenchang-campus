@@ -4,6 +4,7 @@ import { defaultSpawn, route } from './gameplay/routes.js';
 import { createCollision } from './core/collision.js';
 import { createSurfaces } from './core/surfaces.js';
 import { createBuildingTools, buildArchitecture, buildLandmarks } from './buildings/index.js';
+import { buildFences } from './terrain/fences.js';
 import { buildTerrain, buildField } from './terrain/index.js';
 import { buildEnvironment, buildWildlife } from './environment/index.js';
 
@@ -22,6 +23,7 @@ export function buildWenchangWorld() {
   buildTerrain({ root, floor, box: tools.box, walls: tools.walls });
   buildArchitecture({ root, tools, footprints, fill });
   buildField({ root, fill });
+  buildFences({ ...tools, fill, footprints });
   buildLandmarks({ ...tools, footprints, fill });
   const perches = buildEnvironment({ ...tools, root, footprints, fill });
   flush();

@@ -125,6 +125,8 @@ export function buildPaving({ root, floor, box, walls }) {
   }
   lane([[-128,-14],[-128,-5],[-133,-5]],1.64,'#c4b7a5',.05);
   pavingLayers.push({path:[[-124,131],[-105,131],[-105,138],[-124,138]].map(toLocal),color:'#ccbea4',order:.06});
+  pavingLayers.push({path:[[87,105],[99,105],[96,130],[87,130]].map(toLocal),
+    color:'#b9b7ae',order:.08});
   addCourts(pavingLayers);
   // Paths and the library's forecourt meet the lane between the two buildings.
   pavingLayers.push({path:[[-134,99],[-133,112],[-118,112],[-118,99]].map(toLocal),

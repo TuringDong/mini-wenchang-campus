@@ -20,7 +20,7 @@ export function createLabels(viewport, jumpTo) {
     const [x,z]=toLocal([u,v]);
     labels.push({el,anchor:new THREE.Vector3(x,height,z)});
   }
-  for(const id of ['arc','track-wing','far-wing','east-wing','old-dorm','toilet']){
+  for(const id of ['arc','track-wing','far-wing','east-wing','old-dorm','toilet','west-wing','residence','shops']){
     const b=blocks.find(b=>b.id===id);
     const [u,v]=b.ring.reduce(([a,c],[x,y])=>[a+x/b.ring.length,c+y/b.ring.length],[0,0]);
     label(b.name,u,v,b.height+3);

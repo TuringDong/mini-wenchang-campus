@@ -9,7 +9,7 @@ import { buildSouthGate } from './south-gate.js';
 export { createBuildingTools } from './buildings.js';
 
 export function buildArchitecture({ root, tools, footprints, fill }) {
-  buildGate(tools);
+  buildGate(tools,root);
   buildBuildings({ walls: tools.walls, footprints });
   buildMuseumEntrance(root, high, footprints);
   buildStatue({ walls: tools.walls, footprints, fill });
