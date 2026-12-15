@@ -71,6 +71,12 @@ export const roads = [
   {name:'文昌街',width:10,pts:[[-182,143],[-162,143],[-20,145],[95,152],[217,152]]},
   {name:'建设路',width:12,pts:[[-154,-160],[20,-151],[53,-128],[96,-89],[134,-51],[157,-27],[189,2],[226,48]]}
 ];
+// The track fence and the Rixin stair tower leave room for a narrower walkway.
+export const rixinWalkway = [[-72,43],[-79,44.5],[-85,44.9],[-90,44.8],[-94,44.7],[-96,44.6]];
+export function walkwayWidths(path) {
+  return path === rixinWalkway ? { pavement: 3, total: 3.6 } : { pavement: 4.9, total: 6.2 };
+}
+
 export const paths = [
   // Cross campus at the head of the steps, with access to each court bank.
   [[91,-44],[95,-19],[101,-3],[102,22],[103,48],[102,80],[100,99],[94,131]],
@@ -82,7 +88,9 @@ export const paths = [
   [[-44,-83],[-43,-65],[-43,-40],[-42,-17],[-42,10],[-42,43],[-49,66],[-49,88],[-48,128]],
   [[-42,10],[-27,14],[-22,25]],
   [[-43,-65],[-56,-68],[-69,-78],[-97,-82.5],[-127,-85]],
-  [[-42,43],[-60,42],[-72,43],[-79,46.5],[-91,45.5],[-94,44.7],[-96,44.6],[-104,44],[-122,35],[-130,20],[-133,-12]],
+  [[-42,43],[-60,42],rixinWalkway[0]],
+  rixinWalkway,
+  [rixinWalkway.at(-1),[-104,44],[-122,35],[-130,20],[-133,-12]],
   // Outer lanes behind the gym and the running track.
   [[-44,-83],[0,-89],[20,-86]],
   [[-133,-12],[-133,-44],[-153,-46]],
