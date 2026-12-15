@@ -1,3 +1,4 @@
+import { artSite } from '../core/art-plan.js';
 import source from '../core/scene-data.js';
 import { museumPoint, toMuseum } from '../core/museum-plan.js';
 import { groundHeight, high, rectangle, toLocal, mapOutline, mapPaths, mapPitches } from '../core/plan.js';
@@ -137,8 +138,10 @@ export function buildTrees({ root, footprints }) {
   }
   plantGardens(batch,plant);
 
+  const artApproach=[artSite(-10,5),artSite(5,5)].map(toLocal);
   function surveyTree(u,v,r,h,seed) {
     const [x,z]=toLocal([u,v]);
+    if (nearLine(artApproach,x,z,4)) return;
     const [along,front]=toMuseum(x,z);
     if (Math.abs(along)<16 && front>-15 && front<30) return;
     if (Math.abs(x)<18 && z>-35 && z<84) return;

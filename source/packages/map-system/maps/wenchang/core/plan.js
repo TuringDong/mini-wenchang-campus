@@ -1,4 +1,7 @@
+import { standOrigin, standHeight } from './stand-plan.js';
 import { blocks, campus, courtBanks, paths, track } from './layout.js';
+import { artOrigin, artHeight } from './art-plan.js';
+import { rixinOffset } from './rixin-plan.js';
 import { museumGroundOffset } from './museum-plan.js';
 
 const worldAngle = -.46;
@@ -47,8 +50,17 @@ function pavilionOffset(x,z){
   if(u<=.775 && v<2.96)return .38-.115*Math.floor((v-2)/.32);
   return 0;
 }
+const [standX,standZ]=toLocal(standOrigin);
+const [artX,artZ]=toLocal(artOrigin);
+const rixinOrigin = toLocal([-150,68]);
 export function groundHeight(x,z) {
-  return terrainElevation(x,z) + plazaOffset(x,z) + pavilionOffset(x,z) + (z<=37 ? museumGroundOffset(x,z) : 0);
+  const dx=x-rixinOrigin[0], dz=z-rixinOrigin[1];
+  const entrance=rixinOffset(dx*sa+dz*ca,dx*ca-dz*sa);
+  const ax=x-artX,az=z-artZ;
+  const porch=artHeight(ax*sa+az*ca,-ax*ca+az*sa);
+  const sx=x-standX,sz=z-standZ;
+  const stand=standHeight(sx*sa+sz*ca,-sx*ca+sz*sa);
+  return terrainElevation(x,z) + stand + porch + entrance + plazaOffset(x,z) + pavilionOffset(x,z) + (z<=37 ? museumGroundOffset(x,z) : 0);
 }
 
 export function rectangle(x,z,w,d,angle=0) {

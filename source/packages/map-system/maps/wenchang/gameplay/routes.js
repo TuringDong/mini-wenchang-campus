@@ -1,3 +1,5 @@
+import { standSite } from '../core/stand-plan.js';
+import { artSite } from '../core/art-plan.js';
 import { southPath } from '../core/layout.js';
 import { toLocal } from '../core/plan.js';
 import { museumCamera, museumPoint } from '../core/museum-plan.js';
@@ -11,6 +13,8 @@ function stop(id,name,point,yaw,description){
   return {id,name,x,z,camera:[yaw,.21,8],description};
 }
 export const route = [
+  {...stop('stand','主席台',standSite(0,16),2.662,'从主席台两侧上楼，沿蓝色长桌前的走廊看操场。'),camera:[2.662,.035,22]},
+  {...stop('art','艺术楼',artSite(0,19),-1.31,'从跑道望向红砖折窗，沿白色台阶走到柱廊。'),camera:[-1.31,.025,32]},
   stop('rixin','日新楼',[-90,42],1.11,'沿田径场一侧进入普通教室。'),
   stop('dorm','宿舍',[-15,-89],-2.03,'每层都有配备两面镜子和吹风机的活动室。'),
   stop('canteen','食堂',[21,-55],.29,'球场旁的玻璃转角和黄色百叶，一层可参观打菜窗口、用餐区和餐具回收线。'),

@@ -26,8 +26,8 @@ export const blocks = [
   {id:'library', index:16, name:'图书馆', height:19, wall:'#9f6256', roof:'#e2e6e4', style:'school'},
   // The long side follows the track. The return wing can be seen behind it.
   {id:'track-wing', index:17, name:'日新楼',height:18.25, wall:'#b68272', roof:'#e6e7e4',
-    ring:[[-150,68],[-151,22],[-136,22],[-135,52],[-107,52],[-107,47],
-      [-94,47],[-94,52],[-71,51],[-72,46],[-57,45],[-56,64]]},
+    ring:[[-150,68],[-151,22],[-136,22],[-135,52],[-124,52],[-124,48.4],[-115,48.4],
+      [-115,52],[-90,51],[-90,47.4],[-81,47.4],[-81,51],[-56,51],[-56,64]]},
   {id:'arc', index:18, name:'行政楼', height:18.25, wall:'#f3f5f6', roof:'#dee4e5',
     style:'plain', roofType:null},
   {id:'far-wing', index:19, name:'艺术楼',height:21.9}

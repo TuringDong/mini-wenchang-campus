@@ -177,11 +177,13 @@ export function createBuildingTools({ root, fill, footprints }) {
 }
 
 export function buildBuildings({ walls, footprints }) {
+  const oldStand=new Set(source.objects.slice(48,56)); // seven bleacher strips and roof
   const replacements = new Map(blocks.filter(b=>b.original).map(block => [block.original, block]));
   for(const original of [...source.objects,...blocks.filter(b=>!b.original)]){
+    if(oldStand.has(original))continue;
     if(original===source.objects[16])continue; // replaced by the elevated corridor
     const object = replacements.get(original) ?? original;
-    if(object.type!=='solid')continue;
+    if(object.id==='far-wing'||object.id==='track-wing'||object.type!=='solid')continue;
     const [ex,ey]=object.ring[0];
     const nearPreviousGate=ex>126&&ex<165&&ey>-44&&ey<0;
     const oldStair=object.height<1.8&&ex>99&&ey<23;
@@ -191,9 +193,7 @@ export function buildBuildings({ walls, footprints }) {
       (object.roofType==='tile'||(object.ring.length===12&&object.height===1.2));
     if(nearPreviousGate||oldStair||oldStatue||oldMuseum)continue;
     const ring=object.ring.map(toLocal);
-    const stadiumSeat=['#6a9bac','#82b1c2'].includes(object.material.roof);
-    const material=stadiumSeat?{...object.material,wall:object.material.roof}:object.material;
-    walls(ring,object.base||0,object.height,material,object);
+    walls(ring,object.base||0,object.height,object.material,object);
     if(object.occupies)footprints.push(ring);
   }
 }
