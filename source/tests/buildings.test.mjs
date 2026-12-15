@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { map, world, checkSegments } from './helpers.mjs';
-import { blocks, courtBanks } from '../packages/map-system/maps/wenchang/core/layout.js';
+import { blocks, courtBanks, paths, rixinWalkway, walkwayWidths } from '../packages/map-system/maps/wenchang/core/layout.js';
 import { mapPaths, toOverview } from '../packages/map-system/maps/wenchang/core/plan.js';
 
 test('新增建筑有碰撞，空中连廊下可以步行', () => {
@@ -28,8 +28,20 @@ test('跑道和球场边线位于可通行区域，校园道路与建筑留有�
   for (const ring of map.mapPitches) {
     checkSegments([...ring,ring[0]],(x,z)=>world.isBlocked(x,z,.1),'pitch');
   }
-  for(const path of mapPaths){
-    checkSegments(path,(x,z)=>world.isObstructed(x,z,2.45),'walkway');
+  for(const [index, path] of mapPaths.entries()){
+    const sourcePath = paths[index];
+    const { pavement, total } = walkwayWidths(sourcePath);
+    checkSegments(path,(x,z)=>world.isObstructed(x,z,pavement/2),'walkway');
+    if(sourcePath === rixinWalkway) {
+      // Include the shoulders and sample toward the angled fence.
+      checkSegments(path, (x,z) => {
+        for(let i=0;i<16;i++){
+          const angle=i*Math.PI/8;
+          if(world.isBlocked(x+Math.cos(angle)*total/2,z+Math.sin(angle)*total/2,0)) return true;
+        }
+        return false;
+      }, 'Rixin walkway shoulder');
+    }
   }
 });
 
