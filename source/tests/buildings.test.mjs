@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { map, world, checkSegments } from './helpers.mjs';
-import { blocks, courtBanks, paths, rixinWalkway, walkwayWidths } from '../packages/map-system/maps/wenchang/core/layout.js';
+import { blocks, courtBanks, paths, rixinWalkway, walkwayWidths, northHouseSite, track } from '../packages/map-system/maps/wenchang/core/layout.js';
 import { mapPaths, toOverview } from '../packages/map-system/maps/wenchang/core/plan.js';
 
 test('新增建筑有碰撞，空中连廊下可以步行', () => {
@@ -72,5 +72,65 @@ test('两座校门的门洞保持畅通，收拢门体和南门外柱阻挡穿�
   for(const point of [[-7.6,73],[6.99,73],map.toLocal([-105.06,133.6]),
     map.toLocal([-106.53,133.56])]){
     assert.ok(world.isObstructed(...point,.05),String(point));
+  }
+});
+
+test('食堂弧顶两端低于屋脊，入口前可通行且玻璃有碰撞',()=>{
+  const halls=world.root.children.filter(o=>o.name==='食堂');
+  assert.equal(halls.length,1);
+  const positions=halls[0].getObjectByName('食堂·主体').geometry.attributes.position;
+  function heightAt(x){
+    let top=-Infinity;
+    for(let i=0;i<positions.count;i++){
+      if(Math.abs(positions.getX(i)-x)<.05)top=Math.max(top,positions.getY(i));
+    }
+    return top;
+  }
+  const crest=heightAt(-6);
+  for(const x of [-26,14]){
+    const eave=heightAt(x);
+    assert.ok(eave>20 && crest-eave>2,JSON.stringify({x,eave,crest}));
+  }
+  for(const p of [[21,-55],[19,-52],[17.8,-50]])assert.ok(!world.isBlocked(...map.toLocal(p)),String(p));
+  assert.ok(world.isBlocked(...map.toLocal([16.65,-50])));
+});
+
+test('日新楼中段增加一层，两翼保持原高度',()=>{
+  const mesh=world.root.getObjectByName('日新楼·外廊与架空层');
+  const vertices=mesh.geometry.attributes.position;
+  const tops=[0,0,0];
+  for(let i=0;i<vertices.count;i++){
+    const x=vertices.getX(i);
+    const zone=x<24?0:x>71?2:1;
+    tops[zone]=Math.max(tops[zone],vertices.getY(i));
+  }
+  assert.ok(tops[1]>25 && tops[1]<27,String(tops));
+  for(const i of [0,2])assert.ok(tops[i]>18 && tops[i]<20,String(tops));
+});
+
+test('外墙使用建筑材质，透明梯井与地面单独渲染',()=>{
+  for(const name of ['日新楼·外廊与架空层','食堂·主体','艺术楼·主体与柱廊']){
+    const m=world.root.getObjectByName(name).material;
+    assert.equal(m.customProgramCacheKey(),'wenchang-exterior-v1');
+    assert.ok(m.map.generateMipmaps);
+  }
+  const stair=world.root.getObjectByName('日新楼·梯井玻璃').material;
+  assert.notEqual(stair.customProgramCacheKey(),'wenchang-exterior-v1');
+  assert.ok(world.root.children.some(o=>o.name==='文昌校区·材质' && o.material.customProgramCacheKey()!=='wenchang-exterior-v1'));
+});
+
+test('操场北侧老楼位于跑道和宿舍之间，门前与楼后可通行',()=>{
+  const house=blocks.find(b=>b.id==='residence');
+  const dorm=blocks.find(b=>b.id==='east-wing');
+  const mesh=world.root.getObjectByName(house.name);
+  assert.ok(mesh.getObjectByName(house.name+'·主体'));
+  const [x,z]=map.toLocal(northHouseSite(0,0));
+  assert.ok(Math.hypot(mesh.position.x-x,mesh.position.z-z)<.001);
+  assert.ok(world.isObstructed(x,z));
+  const trackNorth=Math.min(...track.map(p=>p[1]));
+  const dormSouth=Math.max(...dorm.ring.filter(([u])=>u< -60).map(p=>p[1]));
+  assert.ok(house.ring.every(([,v])=>v<trackNorth && v>dormSouth));
+  for(const u of [-10,-4,0,10]){
+    for(const depth of [-7.5,8.5])assert.ok(!world.isBlocked(...map.toLocal(northHouseSite(u,depth))));
   }
 });

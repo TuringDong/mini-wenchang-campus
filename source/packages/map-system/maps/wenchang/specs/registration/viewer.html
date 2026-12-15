@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文昌校园 · 总平面粗配准</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f4;color:#173342;font:14px system-ui,"Microsoft YaHei",sans-serif}header,nav,footer,.row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}header{background:#112e3c;color:white;padding:19px 26px}h1{font-size:21px;margin:0;letter-spacing:1px}small{display:block;font-size:12px;color:#657d86}header small{color:#abc4cf;margin-top:4px}header b{font-size:21px;font-weight:550}header div:first-child{margin-right:auto}header div+div{border-left:1px solid #49606d;padding-left:22px;min-width:134px}nav,footer{padding:12px 22px;background:white}label,button,select{cursor:pointer}label{display:flex;align-items:center;gap:5px}input{accent-color:#066495}input[type=range]{width:93px}button,select{background:white;border:1px solid #cbd7dd;color:#153547;border-radius:5px;padding:7px 10px;font:inherit}button:hover,button.active{background:#e6f2f6}main{display:grid;grid-template-columns:1fr 340px;gap:12px;margin:12px}section,aside{background:white;border:1px solid #d9e3e6;border-radius:10px;overflow:hidden}#map{display:block;width:100%;height:calc(100vh - 245px);min-height:490px;background:#f9fafb;cursor:grab;touch-action:none}#map:active{cursor:grabbing}.row{padding:12px 15px;font-size:13px;gap:14px}.legend{display:inline-block;width:11px;height:11px;background:#0068b7;border:2px solid white;outline:1px solid #0068b7;border-radius:50%;margin-right:6px}.plan{border-radius:1px;background:#bd244d;outline-color:#bd244d}#list{overflow:auto;height:calc(100vh - 435px);min-height:290px}#list button{display:grid;grid-template-columns:43px 1fr 57px;width:100%;border:0;border-top:1px solid #edf0f2;text-align:left;padding:11px 14px;align-items:center;font-size:13px}#list b{font-variant-numeric:tabular-nums;text-align:right}#list span{color:#427183}#detail{background:#eef7f9;margin:10px 12px;padding:13px;line-height:1.8;border-radius:7px;font-size:13px}#detail strong{font-size:15px}footer{color:#526771;font-size:13px;line-height:1.6}#read{margin-left:auto;font-variant-numeric:tabular-nums}a{color:#075b87}svg text{font:bold 11px system-ui;paint-order:stroke;stroke:white;stroke-width:3;fill:#193d56}svg path{vector-effect:non-scaling-stroke}svg g[data-key]{cursor:pointer}
+@media(max-width:930px){main{grid-template-columns:1fr}header div:first-child{width:100%}nav{gap:10px}#map{height:58vh;min-height:330px}#list{height:320px}}
+</style>
+<header><div><h1>文昌校园　总平面粗配准</h1><small>曲靖一中　/　调整总平面图 × 三维模型　·　第一版</small></div><div><b id="ctrl"></b><small>6 个控制点 · RMSE</small></div><div><b id="check"></b><small>9 个检查点 · RMSE</small></div><div><b id="scale"></b><small>拟合比例 · 像素 / 米</small></div></header>
+<nav><label>底图<input id="alpha" type="range" min="0" max="100" value="68"></label>
+<label><input type="checkbox" checked data-layer="building">建筑</label><label><input type="checkbox" checked data-layer="sport">运动场</label><label><input type="checkbox" data-layer="road">道路</label><label><input type="checkbox" checked data-layer="border">校界</label><label><input type="checkbox" data-layer="labels">楼名</label>
+<label><input type="checkbox" id="all">显示全部点</label><div style="margin-left:auto"><button id="minus">−</button> <button id="plus">＋</button> <button id="home">全校</button> <button id="sheet">整张图纸</button></div></nav>
+<main><section><svg id="map" xmlns="http://www.w3.org/2000/svg" viewBox="300 120 1090 800">
+<image id="base" width="1454" height="1063" href="data:image/jpeg;base64,PLAN_JPG" opacity=".68"/>
+<g id="border"></g><g id="road" style="display:none"></g><g id="sport"></g><g id="building"></g><g id="labels" style="display:none"></g><g id="dots"></g></svg>
+<div class="row"><span><i class="legend"></i>模型投影</span><span><i class="legend plan"></i>图纸采点</span><span style="color:#0064aa">━ 建筑</span><span style="color:#007567">━ 运动场</span><span style="color:#754496">┄ 校界</span><small id="read">滚轮缩放 · 拖动平移</small></div></section>
+<aside><div class="row"><select id="group"><option value="1">检查点 · 9</option><option value="0">控制点 · 6</option><option value="2">待核对 · 17</option></select><button id="focus">放大选中点</button></div>
+<div id="list"></div><div id="detail"></div><div class="row"><a href="residuals.csv" download>下载点表 CSV</a><a href="registration.json" download>配准参数 JSON</a></div></aside></main>
+<footer>图纸上北下南。连线由模型投影指向图纸，长度未放大。差值使用模型局部坐标，+u 约向东，+v 约向南。图纸与现状可能不同，待核对点不计入均方根误差（RMSE）。</footer>
+<script>
+const d=REGISTRATION_DATA;
+const $=s=>document.getElementById(s), svg=$('map');
+const proj=([u,v])=>[d.a*u-d.b*v+d.tx,d.b*u+d.a*v+d.ty];
+const point=(x,y)=>[(d.a*(x-d.tx)+d.b*(y-d.ty))/d.scale**2,(d.a*(y-d.ty)-d.b*(x-d.tx))/d.scale**2];
+$('ctrl').textContent=d.stats[0].rmse.toFixed(1)+' m';$('check').textContent=d.stats[1].rmse.toFixed(1)+' m';$('scale').textContent=d.scale.toFixed(3);
+const path=(r,close=true)=>'M'+r.map(proj).join('L')+(close?'Z':'');
+for(const [id,r] of Object.entries(d.rings)){
+ if(id==='kick')continue;
+ const sport=['pitch','track','east','front','north-garden'].includes(id),boundary=id==='campus';
+ const g=boundary?'border':sport?'sport':'building',color=boundary?'#713da1':sport?'#007568':'#0062b5';
+ $(g).innerHTML+='<path d="'+path(r)+'" stroke="'+color+'" fill="'+color+'" fill-opacity="'+(boundary?0:.095)+'" stroke-width="2" '+(boundary?'stroke-dasharray="7 4"':'')+'><title>'+d.names[id]+'</title></path>';
+ if(!boundary&&id!=='track'){
+ const [x,y]=[0,1].map(i=>r.reduce((a,p)=>a+proj(p)[i],0)/r.length);
+ $('labels').innerHTML+='<text text-anchor="middle" x="'+x+'" y="'+y+'">'+d.names[id]+'</text>';}
+}
+$('road').innerHTML=d.paths.map(r=>'<path fill="none" stroke="#a23c09" stroke-width="2.5" d="'+path(r,false)+'"/>').join('');
+document.querySelectorAll('[data-layer]').forEach(el=>el.onchange=()=>$(el.dataset.layer).style.display=el.checked?'':'none');
+$('alpha').oninput=e=>$('base').setAttribute('opacity',e.target.value/100);
+let selected='Q03';
+const current=()=>d.rows.find(p=>p.key===selected);
+const view=(x,y,w,h)=>svg.setAttribute('viewBox',[x,y,w,h].join(' '));
+const extent=()=>svg.getAttribute('viewBox').split(' ').map(Number);
+const reset=()=>view(300,120,1090,800);
+$('home').onclick=reset;$('sheet').onclick=()=>view(0,0,1454,1063);
+$('focus').onclick=()=>{let p=current();view((p.x+p.px)/2-165,(p.y+p.py)/2-120,330,240)};
+function render(){
+ const p=current(),rows=d.rows.filter(r=>r.type===p.type).sort((a,b)=>b.err-a.err);
+ $('list').innerHTML=rows.map(r=>'<button data-key="'+r.key+'" class="'+(r===p?'active':'')+'"><span>'+r.key+'</span>'+r.name+'<b>'+r.err.toFixed(1)+' m</b></button>').join('');
+ $('dots').innerHTML=($('all').checked?d.rows:rows).map(r=>'<g data-key="'+r.key+'"><title>'+r.name+'</title>'+(r===p?'<circle cx="'+r.px+'" cy="'+r.py+'" r="13" fill="none" stroke="#142c40" stroke-width="2"/>':'')+'<line x1="'+r.px+'" y1="'+r.py+'" x2="'+r.x+'" y2="'+r.y+'" stroke="#ad1740" stroke-width="2"/><circle cx="'+r.px+'" cy="'+r.py+'" r="4.7" fill="#0064b6" stroke="white" stroke-width="1.5"/><rect x="'+(r.x-4)+'" y="'+(r.y-4)+'" width="8" height="8" stroke="white" stroke-width="1.5" fill="#c01744"/><text x="'+(r.x+7)+'" y="'+(r.y-7)+'">'+r.key+'</text></g>').join('');
+ $('detail').innerHTML='<strong>'+p.key+'　'+p.name+'</strong><br>图纸 − 模型　'+p.err.toFixed(1)+' m<br>Δu '+p.du.toFixed(1)+' m　 Δv '+p.dv.toFixed(1)+' m<small>模型 ('+p.u.toFixed(1)+', '+p.v.toFixed(1)+') m<br>图纸 ('+p.x+', '+p.y+') px</small>';
+}
+$('group').onchange=()=>{selected=d.rows.find(r=>r.type===+$('group').value).key;render();$('list').scrollTop=0;reset()};
+$('all').onchange=render;
+document.onclick=e=>{const key=e.target.closest('[data-key]')?.dataset.key;if(!key)return;selected=key;$('group').value=current().type;render();const [x,y,w,h]=extent(),p=current();if(p.x<x||p.x>x+w||p.y<y||p.y>y+h)view(p.x-w/2,p.y-h/2,w,h)};
+function zoom(f,c){const [x,y,w,h]=extent(),[u,v]=c||[x+w/2,y+h/2];if(w*f>2100||w*f<105)return;view(u+(x-u)*f,v+(y-v)*f,w*f,h*f)}
+$('plus').onclick=()=>zoom(.75);$('minus').onclick=()=>zoom(1.333);
+const loc=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+svg.onwheel=e=>{e.preventDefault();let p=loc(e);zoom(e.deltaY>0?1.2:1/1.2,[p.x,p.y])};
+let drag;
+svg.onpointerdown=e=>{if(e.target.closest('[data-key]'))return;svg.setPointerCapture(e.pointerId);drag=loc(e)};
+svg.onpointermove=e=>{const p=loc(e);$('read').textContent='u, v　'+point(p.x,p.y).map(v=>v.toFixed(1)).join(', ')+' m';if(!drag)return;let [x,y,w,h]=extent();view(x+drag.x-p.x,y+drag.y-p.y,w,h)};
+svg.onlostpointercapture=()=>drag=null;render();
+</script></html>

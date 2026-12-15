@@ -1,5 +1,5 @@
 // Follow the former canopy's long edge (-0.56, 27.994). Positive d faces the track.
-export const standOrigin=[-49.35,-19];
+export const standOrigin=[-50.10,-19];
 const c=1/Math.hypot(1,.02), s=.02*c;
 export function standSite(x,d){
   return [standOrigin[0]-s*x-c*d,standOrigin[1]+c*x-s*d];
@@ -18,6 +18,8 @@ export function standFootprints(toLocal){
   function rect(a,b,d,e){
     rings.push([[a,d],[b,d],[b,e],[a,e]].map(([x,y])=>toLocal(standSite(x,y))));
   }
+  // Tiled piers at the rear of the platform.
+  for(let i=-23;i<23;i++)rect(i*.5,(i+1)*.5,-4.67,-4);
   rect(-9,9,-4,.7);
   for(const s of [-1,1])for(let i=0;i<5;i++)rect(s*9,s*10.5,-4+i*.94,-4+(i+1)*.94);
   for(let i=-21;i<21;i++)rect(i*.5,(i+1)*.5,.7,1.7);

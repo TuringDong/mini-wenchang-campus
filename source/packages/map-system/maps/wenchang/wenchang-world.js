@@ -2,6 +2,7 @@ import * as THREE from '../../../../vendor/three/build/three.module.js';
 import { bounds, groundHeight } from './core/plan.js';
 import { defaultSpawn, route } from './gameplay/routes.js';
 import { createCollision } from './core/collision.js';
+import { finishExterior } from './buildings/finish.js';
 import { createSurfaces } from './core/surfaces.js';
 import { createBuildingTools, buildArchitecture, buildLandmarks } from './buildings/index.js';
 import { buildFences } from './terrain/fences.js';
@@ -21,10 +22,16 @@ export function buildWenchangWorld() {
 
   // Surface batches must be flushed after the gardens and before wildlife.
   buildTerrain({ root, floor, box: tools.box, walls: tools.walls });
-  buildArchitecture({ root, tools, footprints, fill });
+  // Keep exterior shading off the ground, vegetation and room materials.
+  const firstBuilding = root.children.length;
+  const exterior = createSurfaces(root);
+  const buildingTools = createBuildingTools({ root, fill: exterior.fill, footprints });
+  buildArchitecture({ root, tools: buildingTools, footprints, fill: exterior.fill });
+  buildLandmarks({ ...buildingTools, footprints, fill: exterior.fill });
+  exterior.flush();
+  for (const object of root.children.slice(firstBuilding)) object.traverse(finishExterior);
   buildField({ root, fill });
   buildFences({ ...tools, fill, footprints });
-  buildLandmarks({ ...tools, footprints, fill });
   const perches = buildEnvironment({ ...tools, root, footprints, fill });
   flush();
   const update = buildWildlife(root, perches);

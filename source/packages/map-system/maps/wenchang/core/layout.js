@@ -16,7 +16,7 @@ export const campus = [
 export const blocks = [
   {id:'east-wing', index:0, name:'宿舍',height:21.9, wall:'#e4e1da',roof:'#e6e9ea'},
   {id:'gate-wing', index:2, name:'建设路沿街楼',height:14.6, wall:'#d4a597'},
-  {id:'blue-hall', index:3, name:'食堂',height:15, roof:'#89cced', roofType:null,
+  {id:'blue-hall', index:3, name:'食堂',height:25.91, roof:'#d2dce0', roofType:null,
     ring:[[-37,-26],[-39,-66],[-9,-68],[-8,-81],[15,-82],[17,-35],[7,-29],[7,-24]]},
   {id:'hall', index:4, name:'紫光楼',height:20.5,ring:[[20.8,-8.5],[41.8,-11.8],[51.3,46],[30,49]]},
   {id:'courtyard', index:7, name:'爨文化博物馆',height:5.8,style:'heritage',roofType:'tile',roof:'#ca8036',wall:'#a44632'},
@@ -42,11 +42,18 @@ export const blocks = [
 function wing(id,name,ring,height,wall,style='school'){
   return {type:'solid',id,name,ring,height,occupies:true,material:{wall,style,roof:'#e7e6df',trim:'#f8f3e9',glass:'#536d77'}};
 }
+// Plan no. 15. Register the footprint and the Blender mesh to the same
+// local frame, following the adjacent dormitory's south edge.
+export function northHouseSite(x, depth) {
+  const slope = .055;
+  const scale = 1/Math.hypot(1, slope);
+  return [-61.4+(x+depth*slope)*scale, -95.6+(depth-x*slope)*scale];
+}
 blocks.push(
+  wing('residence','操场北侧老楼',[[-12,-6],[12,-6],[12,6],[-12,6]].map(([x,z])=>northHouseSite(x,z)),16.8,'#bcb6a8','plain'),
   wing('hall-side','紫光楼侧翼',[[25,59],[94,49],[98,73],[29,84]],20.5,'#a4503f'),
   wing('toilet','公共厕所',[[-152,-30],[-139,-30],[-139,1],[-152,1]],7.3,'#fafaf6','plain'),
   wing('old-dorm','老宿舍',[[116,134],[177,132],[177,141],[116,143]],18.25,'#9e5e4b'),
-  wing('residence','灰色住宅楼',[[-77,-97],[-54,-97],[-54,-86],[-77,-86]],14.6,'#999993','plain'),
   wing('shops','沿街商铺',[[193,30],[201,32],[201,123],[193,123]],3.8,'#dbd3bb','plain')
 );
 export const southPath=[[-116,136],[-116,106],[-115,86],[-114,71],[-79,69],[-49,66],
@@ -91,6 +98,8 @@ export const paths = [
   [[-42,43],[-60,42],rixinWalkway[0]],
   rixinWalkway,
   [rixinWalkway.at(-1),[-104,44],[-122,35],[-130,20],[-133,-12]],
+  // Short connection to the south entrance of the north house.
+  [[-44,-83],[-49,-85],[-62,-85.4],[-69,-85],[-73,-83.5],[-78,-79.4464]],
   // Outer lanes behind the gym and the running track.
   [[-44,-83],[0,-89],[20,-86]],
   [[-133,-12],[-133,-44],[-153,-46]],

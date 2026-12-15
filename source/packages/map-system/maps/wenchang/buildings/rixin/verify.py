@@ -47,12 +47,15 @@ def verify():
         assert min(math.dist(point, target) for point in points) < 0.002, uv
 
     # Count full wooden door leaves along the track, excluding the short return.
-    for storey in range(2, 6):
+    for storey in range(2, 7):
         facade, = (o for o in root.children if f'{storey}F · 廊内教室门窗' in o.name)
         doors = []
         for f in facade.data.polygons:
             if '浅色木门' in facade.data.materials[f.material_index].name and f.normal.y > .95:
                 doors.append((facade.matrix_world @ f.center - site(*RING[0])).dot(X))
+        if storey == 6:
+            assert len(doors) == 4 and all(35 < x < 60 for x in doors), doors
+            continue
         assert len(doors) == 10, doors
         assert [sum(a < x < b for x in doors) for a,b in [(15,26),(35,60),(69,94)]] == [2,4,4]
         rail, = (o for o in root.children if f'{storey}F · 折线挑廊' in o.name)
@@ -62,7 +65,7 @@ def verify():
                 assert abs(delta.dot(X) + (delta.dot(Y)-16) / 30 - 15) < .16
     for shaft in ('西梯井','东梯井','短翼北梯井'):
         runs = [o for o in root.children if shaft in o.name and '双跑' in o.name]
-        assert len(runs) == 4, shaft
+        assert len(runs) == (4 if shaft == "短翼北梯井" else 5), shaft
         for run in runs:
             steps = sorted((run.matrix_world @ f.center).z for f in run.data.polygons
                            if f.normal.z > .99 and .31 < f.area < .45)
@@ -83,6 +86,10 @@ def verify():
         assert hit is not None, (x, y, height)
         return hit.z - origin.z
 
+    # The middle roof is one full storey above the two wings.
+    for x, y in [(19, 6), (78, 6), (8, 30)]:
+        assert abs(floor(x, y, 28) - 18.34) < .01
+    assert abs(floor(47, 6, 28) - 22.405) < .01
     # Direct access from the short wing across the west gallery to the landing.
     for i in range(5):
         z = .09 + 3.65*i
@@ -111,7 +118,7 @@ def verify():
                 x = foot + direction * offset
                 assert abs(floor(x, y, 4.4) - 3.74) < 0.002, (x, y)
 
-    print('Rixin OK: 3 stairwells, 5 west connections, 14 anchors, 4 x (2+4+4) rooms, 8 cameras, 36 passage rays, 6 stair profiles, 42 slab samples.')
+    print('Rixin OK: 3 stairwells, 5 west connections, 14 anchors, 4 x (2+4+4) + central 6F, 8 cameras, 36 passage rays, 6 stair profiles, 42 slab samples.')
 
 
 if __name__ == '__main__':

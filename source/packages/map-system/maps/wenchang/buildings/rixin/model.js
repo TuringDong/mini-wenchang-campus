@@ -16,7 +16,7 @@ function tileGrid() {
   const size = 64;
   const texels = new Uint8Array(size * size * 4).fill(255);
   for (let i = 0; i < size * size; i++) {
-    if (i % size < 2 || i < size * 2) texels.fill(153, i*4, i*4+3);
+    if (i % size < 2 || i < size * 2) texels.fill(194, i*4, i*4+3);
   }
   const map = new THREE.DataTexture(texels, size, size);
   map.wrapS = map.wrapT = THREE.RepeatWrapping;
@@ -34,8 +34,8 @@ function shade(x, depth, h) {
     return 1 - .46 * Math.min(1, depth / 3, (17-depth) / 3);
   }
   const floor = (h + 3.56) % 3.65;
-  if (floor < .08 || floor > 3.36 || h > 18.3) return 1;
-  if (x > 14 && depth > 11 && depth < 15.65) return .61;
+  if (floor < .08 || floor > 3.36 || h > 21.95) return 1;
+  if (x > 14 && depth > 11 && depth < 15.65) return .43;
   if (x > 11 && x < 14.4 && depth > 16) return .61;
   if (x > 22 && x < 49 && depth > 2.5 && depth < 11) return .63;
   return 1;

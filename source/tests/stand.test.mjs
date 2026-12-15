@@ -38,3 +38,8 @@ test('主席台朝向操场，落点与模型使用同一坐标系',()=>{
   assert.ok(Math.hypot(p.x-stop.x,p.z-stop.z)<.001);
   assert.ok(!world.isBlocked(p.x,p.z));
 });
+
+test('主席台背墙阻挡角色，后方道路保持开放',()=>{
+  assert.ok(world.isBlocked(...point(0,-4.45)));
+  assert.ok(!world.isBlocked(...point(0,-5.3)));
+});
