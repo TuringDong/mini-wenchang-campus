@@ -29,7 +29,7 @@
     <p class="loading">正在载入文昌校区…</p>
     <button type="button" id="library-label" aria-label="跳转到图书馆" hidden>图书馆</button>
     <aside class="location" aria-label="当前位置"><h2 id="stage-name">东门</h2><p id="stage-text">从校名墙和门房之间进入校园。</p></aside>
-    <div class="map-card"><canvas id="minimap" width="132" height="147" aria-label="校园位置和所选路线略图"></canvas><span>校园路线</span></div>
+    <button type="button" class="map-card" id="open-campus-map" aria-haspopup="dialog" aria-label="打开校园地图"><canvas id="minimap" width="288" height="280" aria-hidden="true"></canvas><span>校园地图</span></button>
     <button type="button" id="enter-room" class="btn btn-primary" hidden></button>
     <button type="button" id="leave-room" class="btn" hidden>返回校园</button>
     <div class="touch-controls" role="group" aria-label="触屏移动">
@@ -87,6 +87,29 @@
   <footer><p id="game-status" role="status">正在载入场景</p>
     <p><a href="https://github.com/chuqidai-dev/campus-open-suite" target="_blank" rel="noopener">Campus Open Suite Contributors</a> · 文昌校区地图与试玩模式为本次制作 · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 贡献者</a><!-- release-links --></p>
   </footer>
+  <dialog id="campus-map" aria-labelledby="campus-map-title">
+    <div class="campus-map-heading">
+      <h2 id="campus-map-title">校园地图</h2>
+      <form method="dialog"><button class="btn" type="submit">关闭</button></form>
+    </div>
+    <div class="campus-map-content">
+      <div class="campus-map-board">
+        <canvas id="campus-map-canvas" width="680" height="620" aria-hidden="true"></canvas>
+        <div class="campus-map-pins" aria-label="地图地标"></div>
+      </div>
+      <div class="campus-map-directory">
+        <label for="campus-map-search">搜索地点</label>
+        <input type="search" id="campus-map-search" autocomplete="off" placeholder="例如：操场、紫光楼">
+        <div class="campus-map-filters" role="group" aria-label="地点分类"></div>
+        <p class="campus-map-empty" role="status" hidden>没有找到地点，试试其他关键词。</p>
+        <ul class="campus-map-results" aria-label="地点列表"></ul>
+      </div>
+    </div>
+    <div class="campus-map-selection">
+      <div aria-live="polite"><h3></h3><p></p></div>
+      <button class="btn btn-primary campus-map-go" type="button" disabled>前往</button>
+    </div>
+  </dialog>
 </main>
 <img id="school-badge" crossorigin="anonymous" hidden alt="" src="./school-badge.jpg">
 <script type="module" src="./walk.js"></script>
