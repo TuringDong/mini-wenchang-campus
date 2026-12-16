@@ -1,31 +1,12 @@
+import { addRailDetail } from './rail-detail.js';
 import * as THREE from '../../../../../vendor/three/build/three.module.js';
 import { high, toLocal } from '../core/plan.js';
 
-function decode(data,signed){
-  const raw=atob(data);
-  const values=signed ? new Int16Array(raw.length/2) : new Uint16Array(raw.length/2);
-  for(let i=0;i<values.length;i++)values[i]=raw.charCodeAt(i*2)|(raw.charCodeAt(i*2+1)<<8);
-  return values;
-}
+import { decode, tileMap, wordCount } from './facade.js';
 
-// Square ceramic tiles on the piers and spandrels.
-function tileMap(){
-  const data=new Uint8Array(64*64*4).fill(255);
-  for(let y=0;y<64;y++)for(let x=0;x<64;x++){
-    const i=(64*y+x)*4;
-    if(y<3||x<3)data.fill(192,i,i+3);
-  }
-  const map=new THREE.DataTexture(data,64,64);
-  map.wrapS=map.wrapT=THREE.RepeatWrapping;
-  map.generateMipmaps=true;
-  map.minFilter=THREE.LinearMipmapLinearFilter;
-  map.magFilter=THREE.LinearFilter;
-  map.needsUpdate=true;
-  return map;
-}
-
-
-export function createTiledBuilding(name,batches,origin,right,shadeAt){
+export function createTiledBuilding(name,batches,origin,right,shadeAt,{
+  pitch=[.1,.1], tileName='tile', railNames=['steel','bar'], pattern, body='主体'
+}={}){
   const building=new THREE.Group();
   building.name=name;
   const [x,z]=toLocal(origin);
@@ -35,42 +16,48 @@ export function createTiledBuilding(name,batches,origin,right,shadeAt){
 
   // Split triangle corners to retain the sharp reveals of window frames and ledges.
   for(const glass of [false,true]){
-    const points=[],colors=[],uvs=[];
-    for(const [name,rgb,xyz,faces] of batches){
-      if(['glass','light','shade'].includes(name)!==glass)continue;
-      const coords=decode(xyz,true);
-      const tile=name==='brick'||name==='tile';
-      const ids=decode(faces,false);
-      let alongX=true;
-      for(let k=0;k<ids.length;k++){
-        const index=ids[k];
-        if(tile&&k%3===0){
-          const xs=[],zs=[];
-          for(let j=k;j<k+3;j++){
-            xs.push(coords[ids[j]*3]);
-            zs.push(coords[ids[j]*3+2]);
-          }
-          alongX=Math.max(...xs)-Math.min(...xs)>=Math.max(...zs)-Math.min(...zs);
+    const parts=batches.filter(([kind])=>['glass','light','shade'].includes(kind)===glass);
+    const count=parts.reduce((n,part)=>n+wordCount(part[3]),0);
+    const points=new Float32Array(count*3),colors=new Float32Array(count*3);
+    const uvs=glass?null:new Float32Array(count*2),rails=[];
+    let first=0;
+    for(const [name,rgb,xyz,faces] of parts){
+      const coords=decode(xyz,true),ids=decode(faces);
+      const tile=name==='brick'||name===tileName;
+      if(railNames.includes(name))rails.push([first,first+ids.length]);
+      for(let k=0;k<ids.length;k+=3){
+        let alongX=true;
+        if(tile){
+          const a=3*ids[k],b=3*ids[k+1],c=3*ids[k+2];
+          const dx=Math.max(coords[a],coords[b],coords[c])-Math.min(coords[a],coords[b],coords[c]);
+          const dz=Math.max(coords[a+2],coords[b+2],coords[c+2])-Math.min(coords[a+2],coords[b+2],coords[c+2]);
+          alongX=dx>=dz;
         }
-        const i=index*3;
-        const x=coords[i]/1000,y=coords[i+1]/1000,z=coords[i+2]/1000;
-        points.push(x,y,z);
-        if(tile)uvs.push((alongX?x:z)/.1,y/.1);
-        else if(!glass)uvs.push(.25,.25);
-        const shade=shadeAt(x,y,z);
-        colors.push(rgb[0]*shade,rgb[1]*shade,rgb[2]*shade);
+        for(let j=k;j<k+3;j++){
+          const i=ids[j]*3,offset=(first+j)*3;
+          const x=coords[i]/1000,y=coords[i+1]/1000,z=coords[i+2]/1000;
+          points[offset]=x; points[offset+1]=y; points[offset+2]=z;
+          if(uvs){
+            uvs[(first+j)*2]=tile?(alongX?x:z)/pitch[0]:.25;
+            uvs[(first+j)*2+1]=tile?y/pitch[1]:.25;
+          }
+          const shade=shadeAt(x,y,z);
+          colors[offset]=rgb[0]*shade; colors[offset+1]=rgb[1]*shade; colors[offset+2]=rgb[2]*shade;
+        }
       }
+      first+=ids.length;
     }
     const geometry=new THREE.BufferGeometry();
-    geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
-    geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
-    if(!glass)geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+    geometry.setAttribute('position',new THREE.BufferAttribute(points,3));
+    geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));
+    if(!glass)geometry.setAttribute('uv',new THREE.BufferAttribute(uvs,2));
     geometry.computeVertexNormals();
-    const material=new THREE.MeshLambertMaterial({map:glass?null:tileMap(),vertexColors:true,side:THREE.DoubleSide});
+    const material=new THREE.MeshLambertMaterial({map:glass?null:tileMap(pattern),vertexColors:true,side:THREE.DoubleSide});
     material.userData._disposableCampusMat=true;
     if(glass)material.userData._isWindowGlass=true;
     const mesh=new THREE.Mesh(geometry,material);
-    mesh.name=name+(glass?'·窗玻璃':'·主体');
+    addRailDetail(mesh,rails);
+    mesh.name=name+(glass?'·窗玻璃':'·'+body);
     building.add(mesh);
   }
   return building;

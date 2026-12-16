@@ -65,14 +65,18 @@ const rows=groups.flatMap((g,type)=>g.map(([id,i,x,y,name],n)=>{
 }));
 const controls=rows.filter(p=>!p.type);
 const sum=(list,f)=>list.reduce((s,p)=>s+f(p),0);
-const mean=k=>sum(controls,p=>p[k])/controls.length;
-const [u0,v0,x0,y0]=['u','v','x','y'].map(mean);
-const ss=sum(controls,p=>(p.u-u0)**2+(p.v-v0)**2);
-const a=sum(controls,p=>(p.u-u0)*(p.x-x0)+(p.v-v0)*(p.y-y0))/ss;
-const b=sum(controls,p=>(p.u-u0)*(p.y-y0)-(p.v-v0)*(p.x-x0))/ss;
-const tx=x0-a*u0+b*v0,ty=y0-b*u0-a*v0,scale=Math.hypot(a,b);
-const project=([u,v])=>[tx+a*u-b*v,ty+b*u+a*v];
-const inverse=([x,y])=>[(a*(x-tx)+b*(y-ty))/scale**2,(a*(y-ty)-b*(x-tx))/scale**2];
+function fit(controls){
+  const mean=k=>sum(controls,p=>p[k])/controls.length;
+  const [u0,v0,x0,y0]=['u','v','x','y'].map(mean);
+  const ss=sum(controls,p=>(p.u-u0)**2+(p.v-v0)**2);
+  const a=sum(controls,p=>(p.u-u0)*(p.x-x0)+(p.v-v0)*(p.y-y0))/ss;
+  const b=sum(controls,p=>(p.u-u0)*(p.y-y0)-(p.v-v0)*(p.x-x0))/ss;
+  const tx=x0-a*u0+b*v0,ty=y0-b*u0-a*v0,scale=Math.hypot(a,b);
+  const project=([u,v])=>[tx+a*u-b*v,ty+b*u+a*v];
+  const inverse=([x,y])=>[(a*(x-tx)+b*(y-ty))/scale**2,(a*(y-ty)-b*(x-tx))/scale**2];
+  return {a,b,tx,ty,scale,project,inverse};
+}
+const {a,b,tx,ty,scale,project,inverse}=fit(controls);
 for(const p of rows){
   const [px,py]=project([p.u,p.v]),[u,v]=inverse([p.x,p.y]);
   const du=u-p.u,dv=v-p.v;
@@ -106,3 +110,35 @@ const polygons=Object.entries(rings).filter(([id])=>id!=='kick').map(([id,r])=>
   [id,names[id],'"POLYGON (('+coords([...r,r[0]])+'))"'].join(','));
 save('outlines.csv','\ufeffid,name,wkt\r\n'+polygons.join('\r\n'));
 save('roads.csv','id,wkt\r\n'+paths.map((r,i)=>(i+1)+',"LINESTRING ('+coords(r)+')"').join('\r\n'));
+
+// Withhold one control at a time. Evaluate the same nine checks every time.
+const checks=rows.filter(p=>p.type===1);
+const stability=['剔除控制点,位置,留出点误差米,检查点RMSE米,像素每米,旋转度'];
+for(const omit of controls){
+  const model=fit(controls.filter(p=>p!==omit));
+  const error=p=>{
+    const [u,v]=model.inverse([p.x,p.y]);
+    return Math.hypot(u-p.u,v-p.v);
+  };
+  const rmse=Math.sqrt(sum(checks,p=>error(p)**2)/checks.length);
+  stability.push([omit.key,omit.name,error(omit),rmse,model.scale,Math.atan2(model.b,model.a)*180/Math.PI]
+    .map(x=>typeof x==='number'?x.toFixed(4):x).join(','));
+}
+save('sensitivity.csv','\ufeff'+stability.join('\r\n'));
+
+// Compare homologous endpoints. Angles increase clockwise in the u,v frame.
+const spans=['对象,起点,终点,模型长度米,图纸长度米,长度差米,方向差度,中点偏移u米,中点偏移v米'];
+for(const [label,start,end] of [
+  ['日新楼南缘','Q07','Q05'],['紫光楼对角线','Q01','Q02'],
+  ['食堂西缘（参考）','R05','Q06'],['北侧老楼对角线（参考）','R03','R04'],
+  ['足球场西缘（参考）','R14','R16'],['足球场东缘（参考）','R17','R15']
+]){
+  const [p,q]=[start,end].map(key=>rows.find(r=>r.key===key));
+  if(p.id!==q.id)throw Error(label);
+  const u=q.u-p.u,v=q.v-p.v,du=u+q.du-p.du,dv=v+q.dv-p.dv;
+  const length=Math.hypot(u,v),plan=Math.hypot(du,dv);
+  const angle=Math.atan2(u*dv-v*du,u*du+v*dv)*180/Math.PI;
+  spans.push([label,start,end,...[length,plan,plan-length,angle,(p.du+q.du)/2,(p.dv+q.dv)/2]
+    .map(x=>x.toFixed(3))].join(','));
+}
+save('spans.csv','\ufeff'+spans.join('\r\n'));

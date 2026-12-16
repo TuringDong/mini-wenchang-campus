@@ -1,2 +1,2 @@
-export { buildPaving as buildTerrain } from './paving.js';
+export { buildPaving as buildTerrain, turfColor } from './paving.js';
 export { buildField } from './field.js';

@@ -1,3 +1,4 @@
+import { bindBuildingCheck } from './ui/building-check.js';
 import * as THREE from '../../../../vendor/three/build/three.module.js';
 import { toLocal, aerialHeading as initialHeading } from './core/plan.js';
 import { createCameraUpdater } from './gameplay/camera.js';
@@ -31,6 +32,7 @@ const languageRoot=document.documentElement;
 languageRoot.classList.toggle('touch-mode',touchMode());
 const movement=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','ShiftLeft','ShiftRight']);
 const world=buildWenchangWorld();
+bindBuildingCheck(document.querySelector('#building-check'),world.root);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color('#d3e3e8');
 scene.fog=new THREE.FogExp2('#d3e3e8',.0035);

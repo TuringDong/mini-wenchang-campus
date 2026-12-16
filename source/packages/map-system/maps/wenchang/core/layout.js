@@ -80,8 +80,11 @@ export const roads = [
 ];
 // The track fence and the Rixin stair tower leave room for a narrower walkway.
 export const rixinWalkway = [[-72,43],[-79,44.5],[-85,44.9],[-90,44.8],[-94,44.7],[-96,44.6]];
+// The last stretch must fit between the north boundary and the track fence.
+// Keep the old approach and narrow only the constrained end.
+export const northWalkway = [[-78,-79.4464],[-97,-82.5],[-126.5,-83.85]];
 export function walkwayWidths(path) {
-  return path === rixinWalkway ? { pavement: 3, total: 3.6 } : { pavement: 4.9, total: 6.2 };
+  return path === rixinWalkway || path === northWalkway ? { pavement: 3, total: 3.6 } : { pavement: 4.9, total: 6.2 };
 }
 
 export const paths = [
@@ -94,15 +97,16 @@ export const paths = [
   southPath,
   [[-44,-83],[-43,-65],[-43,-40],[-42,-17],[-42,10],[-42,43],[-49,66],[-49,88],[-48,128]],
   [[-42,10],[-27,14],[-22,25]],
-  [[-43,-65],[-56,-68],[-69,-78],[-97,-82.5],[-127,-85]],
+  [[-43,-65],[-56,-68],[-69,-78],northWalkway[0]],
   [[-42,43],[-60,42],rixinWalkway[0]],
   rixinWalkway,
   [rixinWalkway.at(-1),[-104,44],[-122,35],[-130,20],[-133,-12]],
   // Short connection to the south entrance of the north house.
-  [[-44,-83],[-49,-85],[-62,-85.4],[-69,-85],[-73,-83.5],[-78,-79.4464]],
+  [[-44,-83],[-49,-85],[-62,-85.4],[-69,-85],[-73,-83.5],northWalkway[0]],
   // Outer lanes behind the gym and the running track.
   [[-44,-83],[0,-89],[20,-86]],
   [[-133,-12],[-133,-44],[-153,-46]],
   [[-43,12],[-44,28],[-24,28]],
   [[-48,128],[-48,136],[94,136],[94,131]],
+  northWalkway,
 ];

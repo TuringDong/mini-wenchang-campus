@@ -22,6 +22,7 @@ export function createSurfaces(root) {
     fill(poly.map(([x,z])=>[x,elevation(x,z)+offset,z]),color);
   }
   function flush() {
+    const meshes=new Map();
     for(const [color,batch] of batches){
       const geometry=new THREE.BufferGeometry();
       geometry.setAttribute('position',new THREE.Float32BufferAttribute(batch.vertices,3));
@@ -30,8 +31,11 @@ export function createSurfaces(root) {
       material.userData._disposableCampusMat=true;
       const mesh=new THREE.Mesh(geometry,material);
       mesh.name=batch.sculpture?'孔子像·石雕曲面':'文昌校区·材质';
+      meshes.set(color,mesh);
       root.add(mesh);
     }
+    batches.clear();
+    return meshes;
   }
   return { fill, floor, flush };
 }

@@ -111,12 +111,14 @@ test('日新楼中段增加一层，两翼保持原高度',()=>{
 test('外墙使用建筑材质，透明梯井与地面单独渲染',()=>{
   for(const name of ['日新楼·外廊与架空层','食堂·主体','艺术楼·主体与柱廊']){
     const m=world.root.getObjectByName(name).material;
-    assert.equal(m.customProgramCacheKey(),'wenchang-exterior-v1');
+    assert.equal(m.customProgramCacheKey(),'wenchang-exterior-v2');
     assert.ok(m.map.generateMipmaps);
   }
+  assert.equal(world.root.getObjectByName('主席台·主体').material.defines.STAND_REAR,1);
+  assert.equal(world.root.getObjectByName('食堂·主体').material.defines?.STAND_REAR,undefined);
   const stair=world.root.getObjectByName('日新楼·梯井玻璃').material;
-  assert.notEqual(stair.customProgramCacheKey(),'wenchang-exterior-v1');
-  assert.ok(world.root.children.some(o=>o.name==='文昌校区·材质' && o.material.customProgramCacheKey()!=='wenchang-exterior-v1'));
+  assert.notEqual(stair.customProgramCacheKey(),'wenchang-exterior-v2');
+  assert.ok(world.root.children.some(o=>o.name==='文昌校区·材质' && o.material.customProgramCacheKey()!=='wenchang-exterior-v2'));
 });
 
 test('操场北侧老楼位于跑道和宿舍之间，门前与楼后可通行',()=>{
@@ -133,4 +135,52 @@ test('操场北侧老楼位于跑道和宿舍之间，门前与楼后可通行',
   for(const u of [-10,-4,0,10]){
     for(const depth of [-7.5,8.5])assert.ok(!world.isBlocked(...map.toLocal(northHouseSite(u,depth))));
   }
+});
+
+test('建筑细杆随屏幕像素分级，近景恢复完整索引且临界距离不来回跳变',()=>{
+  world.root.updateMatrixWorld(true);
+  for(const name of ['日新楼·外廊与架空层','艺术楼·主体与柱廊','主席台·主体']){
+    const mesh=world.root.getObjectByName(name);
+    const g=mesh.geometry;
+    const full=g.index.count;
+    const initial=g.index.array.slice();
+    const camera={projectionMatrix:{elements:[0,0,0,0,0,2]}};
+    const draw=scale=>{
+      mesh.onBeforeRender({getDrawingBufferSize:()=>({y:scale})},null,camera);
+      return g.drawRange.count;
+    };
+    assert.equal(draw(40),full);
+    const mid=draw(15);
+    assert.ok(mid<full);
+    assert.equal(draw(21),mid);
+    const far=draw(6);
+    assert.ok(far>full*.5 && far<mid);
+    assert.equal(draw(11),far);
+    assert.equal(draw(15),mid);
+    assert.equal(draw(40),full);
+    assert.deepEqual(g.index.array,initial);
+    assert.ok(initial.every(i=>i<g.attributes.position.count));
+  }
+});
+
+test('艺术楼入口遮蔽不会导致背墙或玻璃颜色为负',()=>{
+  for(const mesh of world.root.getObjectByName('艺术楼').children){
+    assert.ok(mesh.geometry.attributes.color.array.every(c=>Number.isFinite(c)&&c>=0));
+  }
+});
+
+test('挑檐只遮蔽下方近处立面，保留屋面和背向外墙的亮度',async()=>{
+  const {shadeOverhangs}=await import('../packages/map-system/maps/wenchang/buildings/overhang.js');
+  const {BufferGeometry,Float32BufferAttribute}=await import('../vendor/three/build/three.module.js');
+  const g=new BufferGeometry();
+  // Horizontal canopy, then two opposing vertical faces along its back edge.
+  const points=[0,3,0, 0,3,2, 3,3,0, 1,2.9,0, 1,0,0, 2,2.9,0,
+    1,2.9,0, 2,2.9,0, 1,0,0];
+  g.setAttribute('position',new Float32BufferAttribute(points,3));
+  g.setAttribute('color',new Float32BufferAttribute(points.map(()=>1),3));
+  g.computeVertexNormals();
+  shadeOverhangs(g);
+  const c=g.attributes.color;
+  assert.ok(c.getX(3)<.8 && c.getX(3)>.68);
+  for(const i of [0,1,2,4,6,7,8])assert.equal(c.getX(i),1);
 });
