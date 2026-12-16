@@ -20,7 +20,7 @@ export function disposeCampusSubtree(root) {
       for (const m of list) {
         if (!m || !m.userData?._disposableCampusMat) continue;
         mats.add(m);
-        for (const k of ['map', 'normalMap', 'roughnessMap', 'bumpMap', 'emissiveMap', 'alphaMap']) {
+        for (const k of ['map', 'normalMap', 'roughnessMap', 'bumpMap', 'emissiveMap', 'alphaMap', 'aoMap']) {
           if (m[k] && m[k].isTexture) texs.add(m[k]);
         }
       }

@@ -14,18 +14,6 @@ export function addLandmarks({walls, namePlate, footprints, fill}){
   // Glass bridge spans the lane. Only the wings touch the ground.
   volume([[37,47],[48,45.9],[49,55.6],[38,57.3]],4.6,18.8,
     {style:'glass',wall:'#324754',trim:'#728d96',glass:'#29465e',roof:'#e1ded3'});
-  // The court-facing corner of the dining hall, above the entrance.
-  const panes=solid('#355468'),trim=solid('#dee4db');
-  slab(16.88,-50,1.58,11,2.65,15.18,panes,true);
-  for(let i=0;i<=8;i++)slab(17.73,-55.45+i*1.36,.13,.08,2.66,15.22,trim);
-  for(let i=0;i<9;i++)slab(17.82,-50,.08,11,3.12+i*1.55,3.23+i*1.55,trim);
-  for(let i=0;i<6;i++)slab(18,-50,.42,11.15,2.84+i*.23,2.95+i*.23,solid('#d5a844'));
-  const [sx,sz]=toLocal([18.26,-50]);
-  namePlate('食堂',sx,terrainElevation(sx,sz)+5.5,sz,5.1,1.6,'#ffe59c',false,-.46);
-  // Raised roof of the dining hall.
-  slab(-17,-44,36,29,15,19.4,{style:'plain',wall:'#945343',trim:'#eee9de',glass:'#526e77',roof:'#9ed3eb'});
-  slab(-17,-44,37,30,19.4,19.85,solid('#e4eceb','#89cbee'));
-  for(let u=-33;u<1;u+=4)slab(u,-44,.13,30,19.85,19.96,solid('#bbdfeb'));
   // Museum side hall. A colonnade faces the tiled courtyard.
   for(let v=74;v<=94;v+=4)slab(-21.6,v,.36,.36,0,4.55,red,true);
   slab(-21.9,84,3.4,21,4.55,4.96,tile);

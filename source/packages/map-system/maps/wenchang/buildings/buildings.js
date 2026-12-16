@@ -121,19 +121,19 @@ export function createBuildingTools({ root, fill, footprints }) {
       const bays=clamp(Math.round(length/3.9),1,19),storeys=model.id==='center'?2:Math.round(rise/3.65);
       for(let level=0;level<storeys;level++){
         const low=(level+.24)/storeys, hi=(level+.81)/storeys;
-        if(material.style==='school')panel(0,(level+.85)/storeys,1,(level+.96)/storeys,material.trim);
+        if(material.style==='school')panel(0,(level+.85)/storeys,1,(level+.96)/storeys,material.trim,.022);
         for(let bay=0;bay<bays;bay++){
           const u=(bay+.11)/bays,v=(bay+.88)/bays;
           if(model.part==='hall'&&i===model.primary&&u>.39&&u<.60)continue;
           panel(u,low,v,hi,material.trim);
           const gap=.045/bays;
           panel(u+gap,low+.021/storeys,v-gap,hi-.023/storeys,
-            tint(material.glass,.69+((bay*17+level*29)%13)*.041),.028);
-          panel((u+v)/2-gap*.70,low,(u+v)/2+gap*.70,hi,material.trim,.033);
+            tint(material.glass,.69+((bay*17+level*29)%13)*.041),.032);
+          panel((u+v)/2-gap*.70,low,(u+v)/2+gap*.70,hi,material.trim,.048);
         }
       }
       if(material.style==='school')for(let bay=0;bay<=bays;bay+=2) {
-        panel(clamp(bay/bays-.015,0,1),.08,clamp(bay/bays+.016,0,1),.96,material.trim,.035);
+        panel(clamp(bay/bays-.015,0,1),.08,clamp(bay/bays+.016,0,1),.96,material.trim,.058);
       }
       if(model.part==='hall'&&i===model.primary){
         buildHallEntrance(panel);
@@ -183,7 +183,7 @@ export function buildBuildings({ walls, footprints }) {
     if(oldStand.has(original))continue;
     if(original===source.objects[16])continue; // replaced by the elevated corridor
     const object = replacements.get(original) ?? original;
-    if(object.id==='far-wing'||object.id==='track-wing'||object.type!=='solid')continue;
+    if(object.id==='residence'||object.id==='far-wing'||object.id==='track-wing'||object.type!=='solid')continue;
     const [ex,ey]=object.ring[0];
     const nearPreviousGate=ex>126&&ex<165&&ey>-44&&ey<0;
     const oldStair=object.height<1.8&&ex>99&&ey<23;
@@ -193,7 +193,10 @@ export function buildBuildings({ walls, footprints }) {
       (object.roofType==='tile'||(object.ring.length===12&&object.height===1.2));
     if(nearPreviousGate||oldStair||oldStatue||oldMuseum)continue;
     const ring=object.ring.map(toLocal);
-    walls(ring,object.base||0,object.height,object.material,object);
+    if(object.id==='blue-hall'){
+      // Curtain wall projects 0.5 m beyond the surveyed east wall.
+      footprints.push([[15.5,-58.5],[16.56,-58.5],[17.55,-35],[16.5,-35]].map(toLocal));
+    }else walls(ring,object.base||0,object.height,object.material,object);
     if(object.occupies)footprints.push(ring);
   }
 }

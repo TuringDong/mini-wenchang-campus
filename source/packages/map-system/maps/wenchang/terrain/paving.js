@@ -1,10 +1,12 @@
+import { trackGates } from './fences.js';
 import { standSite } from '../core/stand-plan.js';
 import * as THREE from '../../../../../vendor/three/build/three.module.js';
 import source from '../core/scene-data.js';
-import { paths, roads, trackPoint, walkwayWidths } from '../core/layout.js';
+import { paths, roads, northWalkway, rixinWalkway, trackPoint, walkwayWidths } from '../core/layout.js';
 import { addCourts } from './sports-courts.js';
 import { bounds, plazaCenter, plazaRadius, circle, high, mapOutline, rectangle, terrainElevation, toLocal } from '../core/plan.js';
 
+export const turfColor='#899a69';
 const blend = THREE.MathUtils.lerp;
 function addPavingSurface(root, layers, elevation) {
   if (typeof document === 'undefined') return;
@@ -89,13 +91,13 @@ export function buildPaving({ root, floor, box, walls }) {
   const terraces=[[bounds.minZ,37],[37,47],[47,bounds.maxZ]];
   for(const [lo,hi] of terraces){
     const stripPoly=clipAt(clipAt(mapOutline,lo,true),hi,false);
-    if(hi!==37)floor(stripPoly,'#899a69',-.10);
+    if(hi!==37)floor(stripPoly,turfColor,-.10);
     else {
       const outer=stripPoly.map(p=>new THREE.Vector2(...p));
       const hole=circle(...plazaCenter,plazaRadius,128).map(p=>new THREE.Vector2(...p));
       const vertices=[...stripPoly,...hole.map(p=>p.toArray())];
       for(const triangle of THREE.ShapeUtils.triangulateShape(outer,[hole])){
-        floor(triangle.map(i=>vertices[i]),'#899a69',-.10);
+        floor(triangle.map(i=>vertices[i]),turfColor,-.10);
       }
     }
   }
@@ -108,11 +110,33 @@ export function buildPaving({ root, floor, box, walls }) {
     lane(pts,width,'#797d7b',.02);
     lane(pts,.32,'#dbdbc9',.03);
   }
-  for(const path of paths) {
-    const { pavement, total } = walkwayWidths(path);
-    lane(path,total,'#bfbeb1',.034);
-    lane(path,pavement,'#858a89',.039);
+  // Paint each band across the whole network before the next inset.
+  // Asphalt covers the ends of the stone paths at shared junctions.
+  function walkway(path,{pavement,total},stone=false) {
+    lane(path,total,'#999989',.033);
+    lane(path,total-.18,'#c3c0b2',.034);
+    lane(path,pavement+.16,'#83847e',.035);
+    lane(path,pavement,stone?'#b5afa1':'#888b89',.036);
+    if(!stone){
+      lane(path,pavement-.34,'#929593',.039);
+      return;
+    }
+    // Carry joint spacing through bends and leave both tie-ins plain.
+    const length=path.slice(1).reduce((sum,[x,y],i)=>
+      sum+Math.hypot(x-path[i][0],y-path[i][1]),0);
+    let offset=0, joint=3.6;
+    for(let i=1;i<path.length;i++){
+      const [x,y]=path[i-1], dx=path[i][0]-x, dy=path[i][1]-y;
+      const len=Math.hypot(dx,dy);
+      for(;joint<offset+len && joint<length-3.2;joint+=1.8){
+        const t=(joint-offset)/len, half=(pavement-.12)/(2*len);
+        lane([-half,half].map(k=>[x+t*dx-k*dy,y+t*dy+k*dx]),.065,'#918d84',.037);
+      }
+      offset+=len;
+    }
   }
+  for(const path of paths)walkway(path,walkwayWidths(path),path===rixinWalkway || path===northWalkway);
+  for(const gate of trackGates)walkway(gate.approach,gate,true);
   // Blue apron meets the track underneath its surveyed outer edge.
   pavingLayers.push({path:[standSite(-14,3.9),standSite(14,3.9),[-58,-5],[-60.3,-33]].map(toLocal),
     color:'#59678b',order:.041});

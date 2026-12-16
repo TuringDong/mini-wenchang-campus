@@ -1,3 +1,6 @@
+import { createNorthHouse } from './north-house/model.js';
+import { blocks } from '../core/layout.js';
+import { createCanteen } from './canteen/model.js';
 import { createStand } from './stand/model.js';
 import { standFootprints } from '../core/stand-plan.js';
 import { createArtBuilding } from './art/model.js';
@@ -19,8 +22,11 @@ export function buildArchitecture({ root, tools, footprints, fill }) {
   buildBuildings({ walls: tools.walls, footprints });
   root.add(createRixin());
   footprints.push(...rixinFootprints(toLocal));
+  root.add(createCanteen());
   root.add(createStand());
   footprints.push(...standFootprints(toLocal));
+  root.add(createNorthHouse());
+  footprints.push(blocks.find(block=>block.id==='residence').ring.map(toLocal));
   root.add(createArtBuilding());
   footprints.push(...artFootprints(toLocal));
   buildMuseumEntrance(root, high, footprints);
